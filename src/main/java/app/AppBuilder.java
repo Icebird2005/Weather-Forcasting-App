@@ -3,23 +3,41 @@ package app;
 import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 
+import data_access.AliasSuggestionHandler;
+import data_access.ChainedCitySuggestionDataAccessObject;
+import data_access.CityIndex;
+import data_access.CityIndexLoader;
+import data_access.HttpJsonClient;
+import data_access.LocalIndexSuggestionHandler;
+import data_access.OpenMeteoGeocodingDataAccessObject;
+import data_access.RemoteGeocodingSuggestionHandler;
+import data_access.SuggestionHandler;
+import interface_adapter.search_city.SearchCityController;
+import interface_adapter.search_city.SearchCityPresenter;
+import interface_adapter.search_city.SearchCityViewModel;
+import use_case.search_city.SearchCityDataAccessInterface;
+import use_case.search_city.SearchCityInputBoundary;
+import use_case.search_city.SearchCityInteractor;
+import use_case.search_city.SearchCityOutputBoundary;
 import view.MainView;
+import view.SearchPanel;
 
 /**
  * The composition root of the application.
  * <p>
- * Each use case contributes one {@code add...UseCase()} method that constructs its
- * controller, interactor, presenter, view model and data access object, and wires the
- * controller into the view. This class is therefore the only place in the program that
- * knows every concrete implementation, which is the role Clean Architecture gives to the
+ * Each use case adds one {@code add...View()} method and one
+ * {@code add...UseCase()} method. This class is the only place that knows all
+ * of the concrete classes, which is the role Clean Architecture gives to the
  * "main component".
  */
 public class AppBuilder {
 
     private MainView mainView;
+    private SearchCityViewModel searchCityViewModel;
+    private SearchPanel searchPanel;
 
     /**
-     * Adds the application window. Every other view is assembled inside it.
+     * Adds the main window.
      * @return this builder
      */
     public AppBuilder addMainView() {
@@ -28,7 +46,43 @@ public class AppBuilder {
     }
 
     /**
-     * Creates the application window and shows the dashboard.
+     * Adds the search view to the search area of the window.
+     * @return this builder
+     */
+    public AppBuilder addSearchCityView() {
+        this.searchCityViewModel = new SearchCityViewModel();
+        this.searchPanel = new SearchPanel(this.searchCityViewModel);
+        this.mainView.setArea(MainView.Area.SEARCH, this.searchPanel);
+        return this;
+    }
+
+    /**
+     * Adds the Search City Use Case to the application.
+     * @return this builder
+     */
+    public AppBuilder addSearchCityUseCase() {
+        final CityIndex index = CityIndexLoader.load();
+
+        final SuggestionHandler local = new LocalIndexSuggestionHandler(index);
+        final SuggestionHandler shortNames = new AliasSuggestionHandler(index);
+        final SuggestionHandler remote = new RemoteGeocodingSuggestionHandler(
+                new OpenMeteoGeocodingDataAccessObject(new HttpJsonClient()));
+        local.setNext(shortNames);
+        shortNames.setNext(remote);
+
+        final SearchCityDataAccessInterface dataAccess =
+                new ChainedCitySuggestionDataAccessObject(local);
+
+        final SearchCityOutputBoundary presenter = new SearchCityPresenter(this.searchCityViewModel);
+        final SearchCityInputBoundary interactor = new SearchCityInteractor(dataAccess, presenter);
+
+        final SearchCityController controller = new SearchCityController(interactor);
+        this.searchPanel.setSearchCityController(controller);
+        return this;
+    }
+
+    /**
+     * Creates the application window.
      * @return the application frame
      */
     public JFrame build() {

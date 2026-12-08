@@ -43,5 +43,5 @@ build/
 Project Rubric 2026*.pdf
 \[reference\]*/
 
-# written by the app while it runs
-data/
+# written by the app while it runs (only the top level folder)
+/data/
