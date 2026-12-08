@@ -39,4 +39,9 @@ build/
 .DS_Store
 
 ### other files ###
-users.csv
+# course documents and the reference project are not part of the app
+Project Rubric 2026*.pdf
+\[reference\]*/
+
+# written by the app while it runs
+data/
