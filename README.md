@@ -36,4 +36,15 @@ Then run `app.Main` in your IDE.
 
 - Weather data comes from [Open-Meteo](https://open-meteo.com/).
 - The list of cities comes from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
-- The weather pictures are CC0.
+
+## License
+
+The code is MIT licensed. See [LICENSE](LICENSE).
+
+Two things are not covered by that:
+
+- The project started from the CSC207 starter repository, so whatever is left of that code stays
+  under the course's terms.
+- `src/main/resources/data/cities.tsv` belongs to GeoNames and is used under CC BY 4.0. The file
+  says so in its own header.
+
