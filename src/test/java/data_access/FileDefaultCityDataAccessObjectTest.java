@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FileDefaultCityDataAccessObjectTest {
 
     private static final Location TORONTO =
-            new Location(0L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163);
 
     @TempDir
     Path folder;

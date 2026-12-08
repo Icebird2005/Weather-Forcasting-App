@@ -11,14 +11,13 @@ import org.junit.jupiter.api.Test;
 import use_case.RemoteServiceException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OpenMeteoWeatherDataAccessObjectTest {
 
     private static final Location TORONTO =
-            new Location(6167865L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163);
 
     private static final String ANSWER = "{\"latitude\":43.7,\"longitude\":-79.42,"
             + "\"current\":{\"time\":\"2026-12-08T04:00\",\"temperature_2m\":-1.4,"
@@ -42,7 +41,6 @@ class OpenMeteoWeatherDataAccessObjectTest {
         assertEquals(78, snapshot.getHumidity());
         assertEquals(14.4, snapshot.getWindSpeed(), 0.001);
         assertEquals(WeatherCondition.SNOW, snapshot.getCondition());
-        assertFalse(snapshot.isDay());
         assertEquals("Toronto - Ontario, Canada", snapshot.getLocation().displayName());
     }
 

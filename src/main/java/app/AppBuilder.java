@@ -72,10 +72,8 @@ public class AppBuilder {
     private SearchCityViewModel searchCityViewModel;
     private SearchPanel searchPanel;
     private CurrentWeatherViewModel currentWeatherViewModel;
-    private CurrentWeatherPanel currentWeatherPanel;
     private CurrentWeatherController currentWeatherController;
     private TomorrowForecastViewModel tomorrowForecastViewModel;
-    private TomorrowPanel tomorrowPanel;
     private TomorrowForecastController tomorrowForecastController;
     private DefaultCityPanel defaultCityPanel;
     private SaveDefaultCityController saveDefaultCityController;
@@ -106,8 +104,8 @@ public class AppBuilder {
      */
     public AppBuilder addCurrentWeatherView() {
         this.currentWeatherViewModel = new CurrentWeatherViewModel();
-        this.currentWeatherPanel = new CurrentWeatherPanel(this.currentWeatherViewModel);
-        this.mainView.setArea(MainView.Area.CURRENT, this.currentWeatherPanel);
+        final CurrentWeatherPanel panel = new CurrentWeatherPanel(this.currentWeatherViewModel);
+        this.mainView.setArea(MainView.Area.CURRENT, panel);
         return this;
     }
 
@@ -117,8 +115,8 @@ public class AppBuilder {
      */
     public AppBuilder addTomorrowForecastView() {
         this.tomorrowForecastViewModel = new TomorrowForecastViewModel();
-        this.tomorrowPanel = new TomorrowPanel(this.tomorrowForecastViewModel);
-        this.mainView.setArea(MainView.Area.TOMORROW, this.tomorrowPanel);
+        final TomorrowPanel panel = new TomorrowPanel(this.tomorrowForecastViewModel);
+        this.mainView.setArea(MainView.Area.TOMORROW, panel);
         return this;
     }
 

@@ -12,7 +12,6 @@ public class Location {
     private static final double MIN_LONGITUDE = -180.0;
     private static final double MAX_LONGITUDE = 180.0;
 
-    private final long id;
     private final String name;
     private final String region;
     private final String country;
@@ -22,7 +21,6 @@ public class Location {
 
     /**
      * Creates a Location.
-     * @param id the GeoNames id, or 0 if it is not known
      * @param name the city name, for example "Toronto"
      * @param region the state or province, for example "Ontario"; may be empty
      * @param country the country name, for example "Canada"; may be empty
@@ -30,15 +28,13 @@ public class Location {
      * @param longitude the longitude, between -180 and 180
      * @throws IllegalArgumentException if the name is empty or the coordinates are out of range
      */
-    public Location(long id, String name, String region, String country,
-                    double latitude, double longitude) {
-        this(id, name, region, country, latitude, longitude, 0L);
+    public Location(String name, String region, String country, double latitude, double longitude) {
+        this(name, region, country, latitude, longitude, 0L);
     }
 
     /**
      * Creates a Location that also knows how many people live there. The bigger
      * cities are shown first in the search list.
-     * @param id the GeoNames id, or 0 if it is not known
      * @param name the city name, for example "Toronto"
      * @param region the state or province, for example "Ontario"; may be empty
      * @param country the country name, for example "Canada"; may be empty
@@ -47,8 +43,8 @@ public class Location {
      * @param population how many people live there, or 0 if it is not known
      * @throws IllegalArgumentException if the name is empty or the coordinates are out of range
      */
-    public Location(long id, String name, String region, String country,
-                    double latitude, double longitude, long population) {
+    public Location(String name, String region, String country, double latitude, double longitude,
+                    long population) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("City name cannot be empty");
         }
@@ -58,7 +54,6 @@ public class Location {
         if (longitude < MIN_LONGITUDE || longitude > MAX_LONGITUDE) {
             throw new IllegalArgumentException("Longitude is out of range: " + longitude);
         }
-        this.id = id;
         this.name = name.trim();
         this.region = region == null ? "" : region.trim();
         this.country = country == null ? "" : country.trim();
@@ -67,32 +62,28 @@ public class Location {
         this.population = Math.max(0L, population);
     }
 
-    public long getId() {
-        return id;
-    }
-
     public String getName() {
-        return name;
+        return this.name;
     }
 
     public String getRegion() {
-        return region;
+        return this.region;
     }
 
     public String getCountry() {
-        return country;
+        return this.country;
     }
 
     public double getLatitude() {
-        return latitude;
+        return this.latitude;
     }
 
     public double getLongitude() {
-        return longitude;
+        return this.longitude;
     }
 
     public long getPopulation() {
-        return population;
+        return this.population;
     }
 
     /**
@@ -120,15 +111,14 @@ public class Location {
             return false;
         }
         final Location that = (Location) other;
-        return id == that.id
-                && Double.compare(latitude, that.latitude) == 0
+        return Double.compare(latitude, that.latitude) == 0
                 && Double.compare(longitude, that.longitude) == 0
                 && name.equals(that.name);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, latitude, longitude);
+        return Objects.hash(name, latitude, longitude);
     }
 
     @Override

@@ -42,7 +42,6 @@ public class FileDefaultCityDataAccessObject implements SaveDefaultCityDataAcces
         try {
             final JSONObject city = new JSONObject(json);
             return Optional.of(new Location(
-                    0L,
                     city.getString("name"),
                     city.optString("region", ""),
                     city.optString("country", ""),

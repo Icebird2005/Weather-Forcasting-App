@@ -53,7 +53,6 @@ public class OpenMeteoGeocodingDataAccessObject {
             for (int index = 0; index < results.length(); index++) {
                 final JSONObject item = results.getJSONObject(index);
                 locations.add(new Location(
-                        item.optLong("id", 0L),
                         item.getString("name"),
                         item.optString("admin1", ""),
                         item.optString("country", ""),

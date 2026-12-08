@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SearchCityPresenterTest {
 
     private static final CityData TORONTO = CityData.of(
-            new Location(6167865L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163));
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163));
 
     @Test
     void testTheMatchesAreShown() {

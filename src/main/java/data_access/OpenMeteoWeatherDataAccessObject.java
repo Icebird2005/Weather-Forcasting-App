@@ -26,7 +26,7 @@ public class OpenMeteoWeatherDataAccessObject
 
     private static final String BASE_URL = "https://api.open-meteo.com/v1/forecast";
     private static final String CURRENT_FIELDS = "temperature_2m,apparent_temperature,"
-            + "relative_humidity_2m,weather_code,wind_speed_10m,is_day";
+            + "relative_humidity_2m,weather_code,wind_speed_10m";
     private static final String DAILY_FIELDS = "weather_code,temperature_2m_max,temperature_2m_min,"
             + "precipitation_probability_max,wind_speed_10m_max";
     private static final int TOMORROW = 1;
@@ -53,8 +53,7 @@ public class OpenMeteoWeatherDataAccessObject
                     current.getDouble("apparent_temperature"),
                     current.getInt("relative_humidity_2m"),
                     current.getDouble("wind_speed_10m"),
-                    WeatherCondition.fromCode(current.getInt("weather_code")),
-                    current.getInt("is_day") == 1);
+                    WeatherCondition.fromCode(current.getInt("weather_code")));
         }
         catch (JSONException problem) {
             throw new RemoteServiceException("Could not read the weather answer", problem);
@@ -86,9 +85,7 @@ public class OpenMeteoWeatherDataAccessObject
      * @return the address to read
      */
     String buildUrl(Location location) {
-        return BASE_URL
-                + "?latitude=" + location.getLatitude()
-                + "&longitude=" + location.getLongitude()
+        return place(location)
                 + "&current=" + CURRENT_FIELDS
                 + "&timezone=auto";
     }
@@ -100,10 +97,14 @@ public class OpenMeteoWeatherDataAccessObject
      * @return the address to read
      */
     String buildDailyUrl(Location location) {
-        return BASE_URL
-                + "?latitude=" + location.getLatitude()
-                + "&longitude=" + location.getLongitude()
+        return place(location)
                 + "&daily=" + DAILY_FIELDS
                 + "&forecast_days=2&timezone=auto";
+    }
+
+    private static String place(Location location) {
+        return BASE_URL
+                + "?latitude=" + location.getLatitude()
+                + "&longitude=" + location.getLongitude();
     }
 }

@@ -17,9 +17,9 @@ import static org.junit.jupiter.api.Assertions.fail;
 class SearchCityInteractorTest {
 
     private static final Location TORONTO =
-            new Location(1L, "Toronto", "Ontario", "Canada", 43.7, -79.4);
+            new Location("Toronto", "Ontario", "Canada", 43.7, -79.4);
     private static final Location TORINO =
-            new Location(2L, "Torino", "", "Italy", 45.0, 7.6);
+            new Location("Torino", "", "Italy", 45.0, 7.6);
 
     @Test
     void testFindsCitiesForTheTypedText() {

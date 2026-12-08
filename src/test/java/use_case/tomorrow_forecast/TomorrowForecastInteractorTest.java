@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 class TomorrowForecastInteractorTest {
 
     private static final Location TORONTO =
-            new Location(0L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163);
     private static final CityData TORONTO_DATA = CityData.of(TORONTO);
 
     private static final DailyForecast FORECAST = new DailyForecast(

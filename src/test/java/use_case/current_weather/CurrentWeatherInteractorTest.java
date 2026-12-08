@@ -14,11 +14,11 @@ import static org.junit.jupiter.api.Assertions.fail;
 class CurrentWeatherInteractorTest {
 
     private static final Location TORONTO =
-            new Location(0L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163);
     private static final CityData TORONTO_DATA = CityData.of(TORONTO);
 
     private static final WeatherSnapshot SNAPSHOT = new WeatherSnapshot(
-            TORONTO, -1.4, -5.0, 78, 14.4, WeatherCondition.SNOW, false);
+            TORONTO, -1.4, -5.0, 78, 14.4, WeatherCondition.SNOW);
 
     @Test
     void testTheWeatherIsGivenToThePresenterAsPlainData() {

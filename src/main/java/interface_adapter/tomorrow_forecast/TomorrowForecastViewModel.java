@@ -11,7 +11,6 @@ public class TomorrowForecastViewModel extends ViewModel<TomorrowForecastState> 
      * Creates the view model.
      */
     public TomorrowForecastViewModel() {
-        super("tomorrow");
         setState(new TomorrowForecastState());
     }
 }

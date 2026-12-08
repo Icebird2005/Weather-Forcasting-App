@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LocalIndexSuggestionHandlerTest {
 
     private static final Location TORONTO =
-            new Location(1L, "Toronto", "Ontario", "Canada", 43.7, -79.4);
+            new Location("Toronto", "Ontario", "Canada", 43.7, -79.4);
 
     @Test
     void testAnswersFromTheLocalList() throws RemoteServiceException {
@@ -34,7 +34,7 @@ class LocalIndexSuggestionHandlerTest {
 
     @Test
     void testAsksTheNextStepWhenNothingMatches() throws RemoteServiceException {
-        final Location berlin = new Location(2L, "Berlin", "", "Germany", 52.5, 13.4);
+        final Location berlin = new Location("Berlin", "", "Germany", 52.5, 13.4);
         final RecordingHandler next = new RecordingHandler(Collections.singletonList(berlin));
         final LocalIndexSuggestionHandler handler =
                 new LocalIndexSuggestionHandler(new CityIndex(Arrays.asList(TORONTO)));
