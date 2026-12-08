@@ -27,6 +27,7 @@ public class CurrentWeatherPresenter implements CurrentWeatherOutputBoundary {
         final WeatherSnapshot snapshot = outputData.getSnapshot();
 
         final CurrentWeatherState state = new CurrentWeatherState();
+        state.setLocation(snapshot.getLocation());
         state.setCityText(snapshot.getLocation().displayName());
         state.setTemperatureText(Math.round(snapshot.getTemperature()) + DEGREES);
         state.setFeelsLikeText("Feels like " + Math.round(snapshot.getFeelsLike()) + DEGREES);
