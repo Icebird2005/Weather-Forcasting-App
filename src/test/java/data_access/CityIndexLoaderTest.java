@@ -65,6 +65,20 @@ class CityIndexLoaderTest {
     }
 
     @Test
+    void testBiggestCityComesFirst() throws IOException {
+        final CityIndex index = load(
+                row(1L, "Torbalı", "Izmir", "Turkey", 38.1, 27.3, 100L)
+                        + row(2L, "Toronto", "Ontario", "Canada", 43.7, -79.4, 2794356L)
+                        + row(3L, "Torino", "Piemonte", "Italy", 45.0, 7.6, 870000L));
+
+        final List<Location> found = index.startingWith("tor", 3);
+
+        assertEquals("Toronto", found.get(0).getName());
+        assertEquals("Torino", found.get(1).getName());
+        assertEquals("Torbalı", found.get(2).getName());
+    }
+
+    @Test
     void testEmptyPrefixFindsNothing() throws IOException {
         final CityIndex index = load(row(1L, "Toronto", "", "Canada", 43.7, -79.4, 1L));
 

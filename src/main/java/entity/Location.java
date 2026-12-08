@@ -18,6 +18,7 @@ public class Location {
     private final String country;
     private final double latitude;
     private final double longitude;
+    private final long population;
 
     /**
      * Creates a Location.
@@ -31,6 +32,23 @@ public class Location {
      */
     public Location(long id, String name, String region, String country,
                     double latitude, double longitude) {
+        this(id, name, region, country, latitude, longitude, 0L);
+    }
+
+    /**
+     * Creates a Location that also knows how many people live there. The bigger
+     * cities are shown first in the search list.
+     * @param id the GeoNames id, or 0 if it is not known
+     * @param name the city name, for example "Toronto"
+     * @param region the state or province, for example "Ontario"; may be empty
+     * @param country the country name, for example "Canada"; may be empty
+     * @param latitude the latitude, between -90 and 90
+     * @param longitude the longitude, between -180 and 180
+     * @param population how many people live there, or 0 if it is not known
+     * @throws IllegalArgumentException if the name is empty or the coordinates are out of range
+     */
+    public Location(long id, String name, String region, String country,
+                    double latitude, double longitude, long population) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("City name cannot be empty");
         }
@@ -46,6 +64,7 @@ public class Location {
         this.country = country == null ? "" : country.trim();
         this.latitude = latitude;
         this.longitude = longitude;
+        this.population = Math.max(0L, population);
     }
 
     public long getId() {
@@ -70,6 +89,10 @@ public class Location {
 
     public double getLongitude() {
         return longitude;
+    }
+
+    public long getPopulation() {
+        return population;
     }
 
     /**

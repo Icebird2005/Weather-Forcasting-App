@@ -73,7 +73,8 @@ public final class CityIndexLoader {
                     parts[2],
                     parts[3],
                     Double.parseDouble(parts[4]),
-                    Double.parseDouble(parts[5])));
+                    Double.parseDouble(parts[5]),
+                    Long.parseLong(parts[6])));
         }
         catch (IllegalArgumentException brokenRow) {
             // Skip a row we cannot read. One bad line must not empty the list.

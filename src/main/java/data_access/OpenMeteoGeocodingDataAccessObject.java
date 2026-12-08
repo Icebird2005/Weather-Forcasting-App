@@ -58,7 +58,8 @@ public class OpenMeteoGeocodingDataAccessObject {
                         item.optString("admin1", ""),
                         item.optString("country", ""),
                         item.getDouble("latitude"),
-                        item.getDouble("longitude")));
+                        item.getDouble("longitude"),
+                        item.optLong("population", 0L)));
             }
             return locations;
         }

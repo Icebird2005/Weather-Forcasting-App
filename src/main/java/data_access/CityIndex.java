@@ -18,8 +18,7 @@ public class CityIndex {
     private final NavigableMap<String, List<Location>> byName;
 
     /**
-     * Creates the index. The order of the list is kept, so pass the cities
-     * biggest first if you want the best known city first.
+     * Creates the index.
      * @param cities the cities to put in the index
      */
     public CityIndex(List<Location> cities) {
@@ -39,7 +38,7 @@ public class CityIndex {
      * Finds cities whose name starts with the given text.
      * @param prefix what the user typed
      * @param limit the most cities to return
-     * @return the cities, in the order they were given to the index
+     * @return the cities, biggest first
      */
     public List<Location> startingWith(String prefix, int limit) {
         final List<Location> found = new ArrayList<>();
@@ -49,14 +48,10 @@ public class CityIndex {
         }
 
         for (List<Location> group : this.byName.subMap(key, key + Character.MAX_VALUE).values()) {
-            for (Location city : group) {
-                found.add(city);
-                if (found.size() == limit) {
-                    return found;
-                }
-            }
+            found.addAll(group);
         }
-        return found;
+        found.sort((first, second) -> Long.compare(second.getPopulation(), first.getPopulation()));
+        return found.subList(0, Math.min(limit, found.size()));
     }
 
     /**
