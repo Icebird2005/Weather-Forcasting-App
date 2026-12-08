@@ -25,6 +25,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import entity.Location;
+import interface_adapter.CityChosenListener;
 import interface_adapter.search_city.SearchCityController;
 import interface_adapter.search_city.SearchCityState;
 import interface_adapter.search_city.SearchCityViewModel;
