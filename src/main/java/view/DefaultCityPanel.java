@@ -20,9 +20,11 @@ import interface_adapter.save_default_city.SaveDefaultCityController;
  */
 public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
 
-    private static final String BUTTON_LABEL = "Save as default city";
+    private static final String SAVE_LABEL = "Save as default city";
+    private static final String CLEAR_LABEL = "Clear default city";
 
-    private final JButton saveButton = new JButton(BUTTON_LABEL);
+    private final JButton saveButton = new JButton(SAVE_LABEL);
+    private final JButton clearButton = new JButton(CLEAR_LABEL);
     private final JLabel statusLabel = new JLabel(" ");
 
     private SaveDefaultCityController controller;
@@ -37,10 +39,12 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
 
         this.saveButton.setEnabled(false);
         this.saveButton.addActionListener(event -> save());
+        this.clearButton.addActionListener(event -> clear());
 
         this.setLayout(new FlowLayout(FlowLayout.CENTER, 12, 8));
         this.setOpaque(false);
         this.add(this.saveButton);
+        this.add(this.clearButton);
         this.add(this.statusLabel);
     }
 
@@ -68,6 +72,13 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
         if (this.currentCity != null && this.controller != null) {
             this.controller.save(this.currentCity);
             this.statusLabel.setText("Saved as default city: " + this.currentCity.displayName());
+        }
+    }
+
+    private void clear() {
+        if (this.controller != null) {
+            this.controller.clear();
+            this.statusLabel.setText("Default city cleared.");
         }
     }
 }

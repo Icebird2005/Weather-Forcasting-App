@@ -70,4 +70,9 @@ public class FileDefaultCityDataAccessObject implements SaveDefaultCityDataAcces
         }
         Files.write(this.file, city.toString(2).getBytes(ENCODING));
     }
+
+    @Override
+    public void clearDefaultCity() throws IOException {
+        Files.deleteIfExists(this.file);
+    }
 }

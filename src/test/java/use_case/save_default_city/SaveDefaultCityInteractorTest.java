@@ -7,6 +7,7 @@ import entity.Location;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SaveDefaultCityInteractorTest {
 
@@ -68,6 +69,28 @@ class SaveDefaultCityInteractorTest {
         assertEquals(Optional.empty(), presenter.getLoaded());
     }
 
+    @Test
+    void testTheDefaultCityIsCleared() {
+        final FakeDataAccess dataAccess = new FakeDataAccess();
+        final CountingPresenter presenter = new CountingPresenter();
+
+        new SaveDefaultCityInteractor(dataAccess, presenter).clear();
+
+        assertTrue(dataAccess.wasCleared());
+        assertEquals("", presenter.getError());
+    }
+
+    @Test
+    void testAClearThatFailsIsReported() {
+        final FakeDataAccess dataAccess = new FakeDataAccess();
+        dataAccess.setFailing(true);
+        final CountingPresenter presenter = new CountingPresenter();
+
+        new SaveDefaultCityInteractor(dataAccess, presenter).clear();
+
+        assertEquals("Your default city could not be cleared.", presenter.getError());
+    }
+
     /**
      * A data access that remembers nothing, or fails when asked to.
      */
@@ -75,6 +98,7 @@ class SaveDefaultCityInteractorTest {
 
         private Optional<Location> remembered = Optional.empty();
         private Location saved;
+        private boolean cleared;
         private boolean failing;
 
         @Override
@@ -91,6 +115,18 @@ class SaveDefaultCityInteractorTest {
                 throw new IOException("Cannot write");
             }
             this.saved = location;
+        }
+
+        @Override
+        public void clearDefaultCity() throws IOException {
+            if (this.failing) {
+                throw new IOException("Cannot delete");
+            }
+            this.cleared = true;
+        }
+
+        private boolean wasCleared() {
+            return this.cleared;
         }
 
         private void setRemembered(Optional<Location> remembered) {

@@ -23,4 +23,10 @@ public interface SaveDefaultCityDataAccessInterface {
      * @throws IOException if the file cannot be written
      */
     void saveDefaultCity(Location location) throws IOException;
+
+    /**
+     * Forgets the remembered city, if there is one.
+     * @throws IOException if the file cannot be removed
+     */
+    void clearDefaultCity() throws IOException;
 }

@@ -52,4 +52,25 @@ class FileDefaultCityDataAccessObjectTest {
         assertFalse(new FileDefaultCityDataAccessObject(file.toString())
                 .getDefaultCity().isPresent());
     }
+
+    @Test
+    void testClearingForgetsTheCity() throws IOException {
+        final String path = this.folder.resolve("data/default-city.json").toString();
+        final FileDefaultCityDataAccessObject dataAccess = new FileDefaultCityDataAccessObject(path);
+
+        dataAccess.saveDefaultCity(TORONTO);
+        dataAccess.clearDefaultCity();
+
+        assertFalse(dataAccess.getDefaultCity().isPresent());
+    }
+
+    @Test
+    void testClearingWhenNothingWasSavedIsFine() throws IOException {
+        final FileDefaultCityDataAccessObject dataAccess =
+                new FileDefaultCityDataAccessObject(this.folder.resolve("missing.json").toString());
+
+        dataAccess.clearDefaultCity();
+
+        assertFalse(dataAccess.getDefaultCity().isPresent());
+    }
 }

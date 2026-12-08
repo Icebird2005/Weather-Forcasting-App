@@ -15,4 +15,9 @@ public interface SaveDefaultCityInputBoundary {
      * Reads the remembered city, if there is one.
      */
     void load();
+
+    /**
+     * Forgets the remembered city, so the app opens empty next time.
+     */
+    void clear();
 }

@@ -11,6 +11,7 @@ import entity.Location;
 public class SaveDefaultCityInteractor implements SaveDefaultCityInputBoundary {
 
     private static final String SAVE_FAILURE = "Your city could not be saved.";
+    private static final String CLEAR_FAILURE = "Your default city could not be cleared.";
 
     private final SaveDefaultCityDataAccessInterface dataAccess;
     private final SaveDefaultCityOutputBoundary presenter;
@@ -46,5 +47,15 @@ public class SaveDefaultCityInteractor implements SaveDefaultCityInputBoundary {
             city = Optional.empty();
         }
         this.presenter.prepareLoadedView(new SaveDefaultCityOutputData(city));
+    }
+
+    @Override
+    public void clear() {
+        try {
+            this.dataAccess.clearDefaultCity();
+        }
+        catch (IOException problem) {
+            this.presenter.prepareFailView(CLEAR_FAILURE);
+        }
     }
 }

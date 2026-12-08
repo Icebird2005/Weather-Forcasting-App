@@ -33,4 +33,11 @@ public class SaveDefaultCityController {
     public void load() {
         this.interactor.load();
     }
+
+    /**
+     * Forgets the remembered city.
+     */
+    public void clear() {
+        this.interactor.clear();
+    }
 }
