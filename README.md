@@ -1,11 +1,39 @@
-# Clean Architecture Example Project
+# Weather App
 
-This repo contains an example of how Clean Architecture might look in practice.
-It is based on the typical scenario diagram from the Clean Architecture book.
+A small desktop app for checking the weather.
 
-The code demonstrates the structure for several use cases related to:
-- user sign up
-- log in, and
-- updating the user password.
+Type the name of a city. Pick it from the list that appears. The app then shows the weather now
+and the weather for tomorrow.
 
-Please see [LAB_INSTRUCTIONS.md](LAB_INSTRUCTIONS.md) for the lab instructions related to this repo.
+This is a CSC207 project (Fall 2026).
+
+## What works today
+
+Only the empty window. The app is built in four parts, one at a time:
+
+1. Search for a city, with a drop-down list of matches
+2. The weather right now
+3. The weather for tomorrow
+4. Saved cities, so the list is still there when you open the app again
+
+## How to run
+
+You need Java 21 or newer, and Maven.
+
+```sh
+mvn clean compile
+```
+
+Then run `app.Main` in your IDE.
+
+## Project documents
+
+- [Plan](docs/IMPLEMENTATION_PLAN.md) — how the app is built, step by step
+- [Use cases](docs/USE_CASES.md) — the four things the app does, in detail
+- [Rubric checklist](docs/RUBRIC_SCORECARD.md) — what the marking looks for, and where it is
+
+## Data and credits
+
+- Weather data comes from [Open-Meteo](https://open-meteo.com/).
+- The list of cities comes from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+- The weather pictures are CC0.

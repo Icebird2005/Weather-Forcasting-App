@@ -1,17 +1,24 @@
 package app;
 
-import javax.swing.*;
+import javax.swing.JFrame;
 
-public class Main {
+/**
+ * The entry point: builds the application and shows it.
+ */
+public final class Main {
+
+    private Main() {
+        // Utility class: not instantiable.
+    }
+
+    /**
+     * Starts the application.
+     * @param args command-line arguments (unused)
+     */
     public static void main(String[] args) {
-        AppBuilder appBuilder = new AppBuilder();
-        JFrame application = appBuilder
-                .addLoginView()
-                .addSignupView()
-                .addLoggedInView()
-                .addSignupUseCase()
-                .addLoginUseCase()
-                .addChangePasswordUseCase()
+        final AppBuilder appBuilder = new AppBuilder();
+        final JFrame application = appBuilder
+                .addMainView()
                 .build();
 
         application.pack();
