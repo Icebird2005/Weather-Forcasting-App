@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Optional;
 
 import entity.Location;
+import use_case.CityData;
 
 /**
  * The Save Default City Interactor.
@@ -30,7 +31,7 @@ public class SaveDefaultCityInteractor implements SaveDefaultCityInputBoundary {
     @Override
     public void save(SaveDefaultCityInputData inputData) {
         try {
-            this.dataAccess.saveDefaultCity(inputData.getLocation());
+            this.dataAccess.saveDefaultCity(inputData.getCity().toLocation());
         }
         catch (IOException problem) {
             this.presenter.prepareFailView(SAVE_FAILURE);
@@ -39,14 +40,15 @@ public class SaveDefaultCityInteractor implements SaveDefaultCityInputBoundary {
 
     @Override
     public void load() {
-        Optional<Location> city = Optional.empty();
+        Optional<Location> remembered = Optional.empty();
         try {
-            city = this.dataAccess.getDefaultCity();
+            remembered = this.dataAccess.getDefaultCity();
         }
         catch (IOException problem) {
-            city = Optional.empty();
+            remembered = Optional.empty();
         }
-        this.presenter.prepareLoadedView(new SaveDefaultCityOutputData(city));
+        this.presenter.prepareLoadedView(
+                new SaveDefaultCityOutputData(remembered.map(CityData::of)));
     }
 
     @Override

@@ -42,6 +42,11 @@ class DependencyRuleTest {
                 "data_access", "interface_adapter", "view", "app"));
     }
 
+    @Test
+    void testInterfaceAdapterDoesNotDependOnEntities() throws IOException {
+        assertNothingFrom("interface_adapter", List.of("entity"));
+    }
+
     private static void assertNothingFrom(String layer, List<String> forbidden) throws IOException {
         final List<String> problems = new ArrayList<>();
 

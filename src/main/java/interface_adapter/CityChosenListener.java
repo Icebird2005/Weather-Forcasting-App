@@ -1,18 +1,18 @@
 package interface_adapter;
 
-import entity.Location;
+import use_case.CityData;
 
 /**
  * Something in the window that wants to know when a city is chosen.
  * <p>
- * The search box produces this event, and the current weather and tomorrow use
- * cases react to it. It lives in this layer so a presenter can use it too.
+ * The search box produces this event, and the weather use cases react to it.
+ * A city crosses here as {@link CityData}, because entities never reach this layer.
  */
 public interface CityChosenListener {
 
     /**
      * A city was chosen.
-     * @param location the city
+     * @param city the city
      */
-    void cityChosen(Location location);
+    void cityChosen(CityData city);
 }

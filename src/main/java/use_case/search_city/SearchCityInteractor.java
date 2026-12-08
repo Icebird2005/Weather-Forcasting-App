@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 import entity.Location;
+import use_case.CityData;
 import use_case.RemoteServiceException;
 
 /**
@@ -49,14 +50,18 @@ public class SearchCityInteractor implements SearchCityInputBoundary {
         try {
             final List<Location> found = this.dataAccess.suggest(query, MAX_SUGGESTIONS);
             this.presenter.prepareSuccessView(
-                    new CitySuggestionsOutputData(query, withoutDuplicates(found)));
+                    new CitySuggestionsOutputData(query, asPlainData(found)));
         }
         catch (RemoteServiceException problem) {
             this.presenter.prepareFailView(FAILURE_MESSAGE);
         }
     }
 
-    private static List<Location> withoutDuplicates(List<Location> found) {
-        return new ArrayList<>(new LinkedHashSet<>(found));
+    private static List<CityData> asPlainData(List<Location> found) {
+        final List<CityData> suggestions = new ArrayList<>();
+        for (Location city : new LinkedHashSet<>(found)) {
+            suggestions.add(CityData.of(city));
+        }
+        return suggestions;
     }
 }

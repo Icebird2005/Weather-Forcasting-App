@@ -20,7 +20,6 @@ public final class CityIndexLoader {
     private static final String RESOURCE = "/data/cities.tsv";
     private static final String ENCODING = "UTF-8";
 
-    private static final int ID_COLUMN = 0;
     private static final int NAME_COLUMN = 1;
     private static final int REGION_COLUMN = 2;
     private static final int COUNTRY_COLUMN = 3;
@@ -76,7 +75,6 @@ public final class CityIndexLoader {
         }
         try {
             cities.add(new Location(
-                    Long.parseLong(parts[ID_COLUMN]),
                     parts[NAME_COLUMN],
                     parts[REGION_COLUMN],
                     parts[COUNTRY_COLUMN],

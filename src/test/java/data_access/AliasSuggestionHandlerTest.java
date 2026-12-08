@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AliasSuggestionHandlerTest {
 
     private static final Location NEW_YORK =
-            new Location(5128581L, "New York", "New York", "United States", 40.7, -74.0);
+            new Location("New York", "New York", "United States", 40.7, -74.0);
 
     @Test
     void testShortNameFindsTheCity() throws RemoteServiceException {
@@ -38,6 +38,17 @@ class AliasSuggestionHandlerTest {
 
         assertFalse(handler.handle("paris", 5).isPresent());
         assertTrue(next.wasAsked());
+    }
+
+    @Test
+    void testTheBuiltInShortNamesWork() throws RemoteServiceException {
+        final CityIndex index = new CityIndex(java.util.List.of(
+                new Location("New York", "New York", "United States", 40.7, -74.0),
+                new Location("Hong Kong", "", "Hong Kong", 22.3, 114.2)));
+        final AliasSuggestionHandler handler = new AliasSuggestionHandler(index);
+
+        assertEquals("New York", handler.handle("nyc", 5).orElseThrow().get(0).getName());
+        assertEquals("Hong Kong", handler.handle("hk", 5).orElseThrow().get(0).getName());
     }
 
     @Test

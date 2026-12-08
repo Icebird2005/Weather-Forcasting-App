@@ -2,8 +2,6 @@ package interface_adapter.tomorrow_forecast;
 
 import java.time.LocalDate;
 
-import entity.DailyForecast;
-import entity.WeatherCondition;
 import org.junit.jupiter.api.Test;
 
 import use_case.tomorrow_forecast.TomorrowForecastOutputData;
@@ -12,15 +10,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TomorrowForecastPresenterTest {
 
-    private static final DailyForecast FORECAST = new DailyForecast(
-            LocalDate.of(2026, 12, 9), -9.5, -3.0, WeatherCondition.SNOW, 80, 25.0);
+    private static final TomorrowForecastOutputData FORECAST = new TomorrowForecastOutputData(
+            LocalDate.of(2026, 12, 9), -9.5, -3.0, 80, 25.0, "Snow", "Take an umbrella.");
 
     @Test
     void testTheCardTextIsFilledIn() {
         final TomorrowForecastViewModel viewModel = new TomorrowForecastViewModel();
 
-        new TomorrowForecastPresenter(viewModel)
-                .prepareSuccessView(new TomorrowForecastOutputData(FORECAST));
+        new TomorrowForecastPresenter(viewModel).prepareSuccessView(FORECAST);
 
         final TomorrowForecastState state = viewModel.getState();
         assertEquals("Tomorrow - Wed, Dec 9", state.getDayText());
@@ -47,8 +44,7 @@ class TomorrowForecastPresenterTest {
         final int[] told = {0};
         viewModel.addPropertyChangeListener(event -> told[0] = told[0] + 1);
 
-        new TomorrowForecastPresenter(viewModel)
-                .prepareSuccessView(new TomorrowForecastOutputData(FORECAST));
+        new TomorrowForecastPresenter(viewModel).prepareSuccessView(FORECAST);
 
         assertEquals(1, told[0]);
     }

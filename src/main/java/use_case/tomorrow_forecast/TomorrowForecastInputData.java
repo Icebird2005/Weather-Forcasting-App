@@ -1,23 +1,23 @@
 package use_case.tomorrow_forecast;
 
-import entity.Location;
+import use_case.CityData;
 
 /**
  * The city the user picked.
  */
 public class TomorrowForecastInputData {
 
-    private final Location location;
+    private final CityData city;
 
     /**
      * Creates the input data.
-     * @param location the city the user picked
+     * @param city the city the user picked
      */
-    public TomorrowForecastInputData(Location location) {
-        this.location = location;
+    public TomorrowForecastInputData(CityData city) {
+        this.city = city;
     }
 
-    public Location getLocation() {
-        return this.location;
+    public CityData getCity() {
+        return this.city;
     }
 }

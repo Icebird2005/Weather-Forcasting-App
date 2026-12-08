@@ -1,6 +1,7 @@
 package use_case.current_weather;
 
 import entity.WeatherSnapshot;
+import use_case.CityData;
 import use_case.RemoteServiceException;
 
 /**
@@ -29,8 +30,14 @@ public class CurrentWeatherInteractor implements CurrentWeatherInputBoundary {
     public void execute(CurrentWeatherInputData inputData) {
         try {
             final WeatherSnapshot snapshot =
-                    this.dataAccess.getCurrentWeather(inputData.getLocation());
-            this.presenter.prepareSuccessView(new CurrentWeatherOutputData(snapshot));
+                    this.dataAccess.getCurrentWeather(inputData.getCity().toLocation());
+            this.presenter.prepareSuccessView(new CurrentWeatherOutputData(
+                    CityData.of(snapshot.getLocation()),
+                    snapshot.getTemperature(),
+                    snapshot.getFeelsLike(),
+                    snapshot.getHumidity(),
+                    snapshot.getWindSpeed(),
+                    snapshot.getCondition().getLabel()));
         }
         catch (RemoteServiceException problem) {
             this.presenter.prepareFailView(FAILURE_MESSAGE);

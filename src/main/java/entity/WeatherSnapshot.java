@@ -11,7 +11,6 @@ public class WeatherSnapshot {
     private final int humidity;
     private final double windSpeed;
     private final WeatherCondition condition;
-    private final boolean day;
 
     /**
      * Creates a snapshot.
@@ -21,17 +20,15 @@ public class WeatherSnapshot {
      * @param humidity the humidity in percent
      * @param windSpeed the wind speed in kilometres per hour
      * @param condition what the sky is doing
-     * @param day true when it is daytime
      */
     public WeatherSnapshot(Location location, double temperature, double feelsLike,
-                           int humidity, double windSpeed, WeatherCondition condition, boolean day) {
+                           int humidity, double windSpeed, WeatherCondition condition) {
         this.location = location;
         this.temperature = temperature;
         this.feelsLike = feelsLike;
         this.humidity = humidity;
         this.windSpeed = windSpeed;
         this.condition = condition;
-        this.day = day;
     }
 
     public Location getLocation() {
@@ -56,9 +53,5 @@ public class WeatherSnapshot {
 
     public WeatherCondition getCondition() {
         return this.condition;
-    }
-
-    public boolean isDay() {
-        return this.day;
     }
 }

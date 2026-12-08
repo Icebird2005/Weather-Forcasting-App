@@ -1,6 +1,6 @@
 package interface_adapter.current_weather;
 
-import entity.Location;
+import use_case.CityData;
 import use_case.current_weather.CurrentWeatherInputBoundary;
 import use_case.current_weather.CurrentWeatherInputData;
 
@@ -21,9 +21,9 @@ public class CurrentWeatherController {
 
     /**
      * Asks for the weather of the given city.
-     * @param location the city the user picked
+     * @param city the city the user picked
      */
-    public void execute(Location location) {
-        this.interactor.execute(new CurrentWeatherInputData(location));
+    public void execute(CityData city) {
+        this.interactor.execute(new CurrentWeatherInputData(city));
     }
 }

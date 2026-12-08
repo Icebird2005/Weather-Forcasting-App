@@ -2,6 +2,7 @@ package data_access;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CityIndexLoaderTest {
@@ -91,5 +93,29 @@ class CityIndexLoaderTest {
         final CityIndex index = CityIndexLoader.load();
 
         assertFalse(index.startingWith("tor", 5).isEmpty());
+    }
+
+    @Test
+    void testAnEmptyListIsAllowed() throws IOException {
+        final CityIndex index = CityIndexLoader.load(
+                new ByteArrayInputStream(new byte[0]));
+
+        assertTrue(index.startingWith("tor", 5).isEmpty());
+    }
+
+    @Test
+    void testAStreamThatCannotBeReadIsReported() {
+        assertThrows(IOException.class, () -> CityIndexLoader.load(new BrokenStream()));
+    }
+
+    /**
+     * A stream that fails, as a half-copied file would.
+     */
+    private static final class BrokenStream extends InputStream {
+
+        @Override
+        public int read() throws IOException {
+            throw new IOException("The file cannot be read");
+        }
     }
 }

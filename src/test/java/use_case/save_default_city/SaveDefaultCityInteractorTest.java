@@ -6,13 +6,16 @@ import java.util.Optional;
 import entity.Location;
 import org.junit.jupiter.api.Test;
 
+import use_case.CityData;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SaveDefaultCityInteractorTest {
 
     private static final Location TORONTO =
-            new Location(0L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+    private static final CityData TORONTO_DATA = CityData.of(TORONTO);
 
     @Test
     void testTheCityIsSaved() {
@@ -20,9 +23,10 @@ class SaveDefaultCityInteractorTest {
         final CountingPresenter presenter = new CountingPresenter();
 
         new SaveDefaultCityInteractor(dataAccess, presenter)
-                .save(new SaveDefaultCityInputData(TORONTO));
+                .save(new SaveDefaultCityInputData(TORONTO_DATA));
 
-        assertEquals(TORONTO, dataAccess.getSaved());
+        assertEquals("Toronto", dataAccess.getSaved().getName());
+        assertEquals(43.70011, dataAccess.getSaved().getLatitude(), 0.00001);
         assertEquals("", presenter.getError());
     }
 
@@ -33,20 +37,21 @@ class SaveDefaultCityInteractorTest {
         final CountingPresenter presenter = new CountingPresenter();
 
         new SaveDefaultCityInteractor(dataAccess, presenter)
-                .save(new SaveDefaultCityInputData(TORONTO));
+                .save(new SaveDefaultCityInputData(TORONTO_DATA));
 
         assertEquals("Your city could not be saved.", presenter.getError());
     }
 
     @Test
-    void testTheRememberedCityIsLoaded() {
+    void testTheRememberedCityComesBackAsPlainData() {
         final FakeDataAccess dataAccess = new FakeDataAccess();
         dataAccess.setRemembered(Optional.of(TORONTO));
         final CountingPresenter presenter = new CountingPresenter();
 
         new SaveDefaultCityInteractor(dataAccess, presenter).load();
 
-        assertEquals(Optional.of(TORONTO), presenter.getLoaded());
+        assertTrue(presenter.getLoaded().isPresent());
+        assertEquals("Toronto - Ontario, Canada", presenter.getLoaded().get().displayName());
     }
 
     @Test
@@ -125,16 +130,16 @@ class SaveDefaultCityInteractorTest {
             this.cleared = true;
         }
 
-        private boolean wasCleared() {
-            return this.cleared;
-        }
-
         private void setRemembered(Optional<Location> remembered) {
             this.remembered = remembered;
         }
 
         private Location getSaved() {
             return this.saved;
+        }
+
+        private boolean wasCleared() {
+            return this.cleared;
         }
 
         private void setFailing(boolean failing) {
@@ -147,7 +152,7 @@ class SaveDefaultCityInteractorTest {
      */
     private static final class CountingPresenter implements SaveDefaultCityOutputBoundary {
 
-        private Optional<Location> loaded = Optional.empty();
+        private Optional<CityData> loaded = Optional.empty();
         private String error = "";
 
         @Override
@@ -160,7 +165,7 @@ class SaveDefaultCityInteractorTest {
             this.error = error;
         }
 
-        private Optional<Location> getLoaded() {
+        private Optional<CityData> getLoaded() {
             return this.loaded;
         }
 

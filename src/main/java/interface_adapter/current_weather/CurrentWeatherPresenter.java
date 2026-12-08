@@ -1,6 +1,5 @@
 package interface_adapter.current_weather;
 
-import entity.WeatherSnapshot;
 import use_case.current_weather.CurrentWeatherOutputBoundary;
 import use_case.current_weather.CurrentWeatherOutputData;
 
@@ -24,16 +23,14 @@ public class CurrentWeatherPresenter implements CurrentWeatherOutputBoundary {
 
     @Override
     public void prepareSuccessView(CurrentWeatherOutputData outputData) {
-        final WeatherSnapshot snapshot = outputData.getSnapshot();
-
         final CurrentWeatherState state = new CurrentWeatherState();
-        state.setLocation(snapshot.getLocation());
-        state.setCityText(snapshot.getLocation().displayName());
-        state.setTemperatureText(Math.round(snapshot.getTemperature()) + DEGREES);
-        state.setFeelsLikeText("Feels like " + Math.round(snapshot.getFeelsLike()) + DEGREES);
-        state.setConditionText(snapshot.getCondition().getLabel());
-        state.setHumidityText("Humidity " + snapshot.getHumidity() + "%");
-        state.setWindText("Wind " + Math.round(snapshot.getWindSpeed()) + " km/h");
+        state.setCity(outputData.getCity());
+        state.setCityText(outputData.getCity().displayName());
+        state.setTemperatureText(Math.round(outputData.getTemperature()) + DEGREES);
+        state.setFeelsLikeText("Feels like " + Math.round(outputData.getFeelsLike()) + DEGREES);
+        state.setConditionText(outputData.getCondition());
+        state.setHumidityText("Humidity " + outputData.getHumidity() + "%");
+        state.setWindText("Wind " + Math.round(outputData.getWindSpeed()) + " km/h");
 
         this.viewModel.setState(state);
         this.viewModel.firePropertyChanged();

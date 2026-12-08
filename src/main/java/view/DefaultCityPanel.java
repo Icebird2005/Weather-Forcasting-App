@@ -9,10 +9,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-import entity.Location;
 import interface_adapter.current_weather.CurrentWeatherState;
 import interface_adapter.current_weather.CurrentWeatherViewModel;
 import interface_adapter.save_default_city.SaveDefaultCityController;
+import use_case.CityData;
 
 /**
  * The View for the default city. The button remembers the city that is on the
@@ -28,7 +28,7 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
     private final JLabel statusLabel = new JLabel(" ");
 
     private SaveDefaultCityController controller;
-    private Location currentCity;
+    private CityData currentCity;
 
     /**
      * Creates the panel.
@@ -63,7 +63,7 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
     }
 
     private void showState(CurrentWeatherState state) {
-        this.currentCity = state.getLocation();
+        this.currentCity = state.getCity();
         this.saveButton.setEnabled(this.currentCity != null);
         this.statusLabel.setText(" ");
     }

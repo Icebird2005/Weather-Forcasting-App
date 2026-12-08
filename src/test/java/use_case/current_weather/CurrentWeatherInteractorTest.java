@@ -5,6 +5,7 @@ import entity.WeatherCondition;
 import entity.WeatherSnapshot;
 import org.junit.jupiter.api.Test;
 
+import use_case.CityData;
 import use_case.RemoteServiceException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,17 +14,23 @@ import static org.junit.jupiter.api.Assertions.fail;
 class CurrentWeatherInteractorTest {
 
     private static final Location TORONTO =
-            new Location(6167865L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+            new Location("Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+    private static final CityData TORONTO_DATA = CityData.of(TORONTO);
 
     private static final WeatherSnapshot SNAPSHOT = new WeatherSnapshot(
-            TORONTO, -1.4, -5.0, 78, 14.4, WeatherCondition.SNOW, false);
+            TORONTO, -1.4, -5.0, 78, 14.4, WeatherCondition.SNOW);
 
     @Test
-    void testTheWeatherIsGivenToThePresenter() {
+    void testTheWeatherIsGivenToThePresenterAsPlainData() {
         final CurrentWeatherOutputBoundary presenter = new CurrentWeatherOutputBoundary() {
             @Override
             public void prepareSuccessView(CurrentWeatherOutputData outputData) {
-                assertEquals(SNAPSHOT, outputData.getSnapshot());
+                assertEquals("Toronto - Ontario, Canada", outputData.getCity().displayName());
+                assertEquals(-1.4, outputData.getTemperature(), 0.001);
+                assertEquals(-5.0, outputData.getFeelsLike(), 0.001);
+                assertEquals(78, outputData.getHumidity());
+                assertEquals(14.4, outputData.getWindSpeed(), 0.001);
+                assertEquals("Snow", outputData.getCondition());
             }
 
             @Override
@@ -32,16 +39,16 @@ class CurrentWeatherInteractorTest {
             }
         };
 
-        new CurrentWeatherInteractor(answeringWith(SNAPSHOT), presenter)
-                .execute(new CurrentWeatherInputData(TORONTO));
+        new CurrentWeatherInteractor(new FakeDataAccess(SNAPSHOT), presenter)
+                .execute(new CurrentWeatherInputData(TORONTO_DATA));
     }
 
     @Test
-    void testTheCityIsPassedToTheDataAccess() {
+    void testTheCityIsTurnedIntoAnEntityForTheDataAccess() {
         final FakeDataAccess dataAccess = new FakeDataAccess(SNAPSHOT);
 
         new CurrentWeatherInteractor(dataAccess, new SilentPresenter())
-                .execute(new CurrentWeatherInputData(TORONTO));
+                .execute(new CurrentWeatherInputData(TORONTO_DATA));
 
         assertEquals(TORONTO, dataAccess.getAskedLocation());
     }
@@ -64,11 +71,7 @@ class CurrentWeatherInteractorTest {
         dataAccess.setFailing(true);
 
         new CurrentWeatherInteractor(dataAccess, presenter)
-                .execute(new CurrentWeatherInputData(TORONTO));
-    }
-
-    private static CurrentWeatherDataAccessInterface answeringWith(WeatherSnapshot snapshot) {
-        return new FakeDataAccess(snapshot);
+                .execute(new CurrentWeatherInputData(TORONTO_DATA));
     }
 
     /**
