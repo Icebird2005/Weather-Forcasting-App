@@ -18,6 +18,10 @@ public class ViewModel<T> {
 
     private T state;
 
+    /**
+     * Creates the view model.
+     * @param viewName the name of the view this model belongs to
+     */
     public ViewModel(String viewName) {
         this.viewName = viewName;
     }
