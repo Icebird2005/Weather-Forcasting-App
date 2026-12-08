@@ -37,7 +37,11 @@
         <!-- Statements and blocks. -->
         <module name="NeedBraces"/>
         <module name="LeftCurly"/>
-        <module name="RightCurly"/>
+        <module name="RightCurly">
+            <!-- This project puts the else on its own line, like the reference
+                 project and the course examples. -->
+            <property name="option" value="alone"/>
+        </module>
         <module name="OneStatementPerLine"/>
         <module name="EmptyStatement"/>
         <module name="EmptyBlock">
