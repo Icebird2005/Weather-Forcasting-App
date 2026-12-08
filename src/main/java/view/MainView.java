@@ -28,7 +28,7 @@ public class MainView extends JPanel {
         SEARCH,
         CURRENT,
         TOMORROW,
-        SAVED
+        DEFAULT_CITY
     }
 
     private static final int GAP = 16;
@@ -42,7 +42,7 @@ public class MainView extends JPanel {
     private final JPanel searchArea = createArea("Search a city");
     private final JPanel currentArea = createArea("Current weather");
     private final JPanel tomorrowArea = createArea("Tomorrow");
-    private final JPanel savedArea = createArea("Saved cities");
+    private final JPanel defaultCityArea = createArea("Default city");
 
     /**
      * Creates the main window with four empty areas.
@@ -55,7 +55,7 @@ public class MainView extends JPanel {
 
         this.add(createHeader(), BorderLayout.NORTH);
         this.add(createBody(), BorderLayout.CENTER);
-        this.add(savedArea, BorderLayout.SOUTH);
+        this.add(defaultCityArea, BorderLayout.SOUTH);
     }
 
     /**
@@ -83,7 +83,7 @@ public class MainView extends JPanel {
             target = tomorrowArea;
         }
         else {
-            target = savedArea;
+            target = defaultCityArea;
         }
         return target;
     }
