@@ -21,6 +21,9 @@ import interface_adapter.current_weather.CurrentWeatherViewModel;
 import interface_adapter.search_city.SearchCityController;
 import interface_adapter.search_city.SearchCityPresenter;
 import interface_adapter.search_city.SearchCityViewModel;
+import interface_adapter.tomorrow_forecast.TomorrowForecastController;
+import interface_adapter.tomorrow_forecast.TomorrowForecastPresenter;
+import interface_adapter.tomorrow_forecast.TomorrowForecastViewModel;
 import use_case.current_weather.CurrentWeatherDataAccessInterface;
 import use_case.current_weather.CurrentWeatherInputBoundary;
 import use_case.current_weather.CurrentWeatherInteractor;
@@ -29,9 +32,14 @@ import use_case.search_city.SearchCityDataAccessInterface;
 import use_case.search_city.SearchCityInputBoundary;
 import use_case.search_city.SearchCityInteractor;
 import use_case.search_city.SearchCityOutputBoundary;
+import use_case.tomorrow_forecast.TomorrowForecastDataAccessInterface;
+import use_case.tomorrow_forecast.TomorrowForecastInputBoundary;
+import use_case.tomorrow_forecast.TomorrowForecastInteractor;
+import use_case.tomorrow_forecast.TomorrowForecastOutputBoundary;
 import view.CurrentWeatherPanel;
 import view.MainView;
 import view.SearchPanel;
+import view.TomorrowPanel;
 
 /**
  * The composition root of the application.
@@ -50,6 +58,10 @@ public class AppBuilder {
     private SearchPanel searchPanel;
     private CurrentWeatherViewModel currentWeatherViewModel;
     private CurrentWeatherPanel currentWeatherPanel;
+    private CurrentWeatherController currentWeatherController;
+    private TomorrowForecastViewModel tomorrowForecastViewModel;
+    private TomorrowPanel tomorrowPanel;
+    private TomorrowForecastController tomorrowForecastController;
 
     /**
      * Adds the main window.
@@ -79,6 +91,17 @@ public class AppBuilder {
         this.currentWeatherViewModel = new CurrentWeatherViewModel();
         this.currentWeatherPanel = new CurrentWeatherPanel(this.currentWeatherViewModel);
         this.mainView.setArea(MainView.Area.CURRENT, this.currentWeatherPanel);
+        return this;
+    }
+
+    /**
+     * Adds the tomorrow view to the window.
+     * @return this builder
+     */
+    public AppBuilder addTomorrowForecastView() {
+        this.tomorrowForecastViewModel = new TomorrowForecastViewModel();
+        this.tomorrowPanel = new TomorrowPanel(this.tomorrowForecastViewModel);
+        this.mainView.setArea(MainView.Area.TOMORROW, this.tomorrowPanel);
         return this;
     }
 
@@ -120,8 +143,29 @@ public class AppBuilder {
         final CurrentWeatherInputBoundary interactor =
                 new CurrentWeatherInteractor(dataAccess, presenter);
 
-        final CurrentWeatherController controller = new CurrentWeatherController(interactor);
-        this.searchPanel.setCityChosenListener(controller::execute);
+        this.currentWeatherController = new CurrentWeatherController(interactor);
+        return this;
+    }
+
+    /**
+     * Adds the Tomorrow Use Case to the application, and tells the search box
+     * who to call when the user picks a city.
+     * @return this builder
+     */
+    public AppBuilder addTomorrowForecastUseCase() {
+        final TomorrowForecastDataAccessInterface dataAccess =
+                new OpenMeteoWeatherDataAccessObject(this.httpClient);
+
+        final TomorrowForecastOutputBoundary presenter =
+                new TomorrowForecastPresenter(this.tomorrowForecastViewModel);
+        final TomorrowForecastInputBoundary interactor =
+                new TomorrowForecastInteractor(dataAccess, presenter);
+
+        this.tomorrowForecastController = new TomorrowForecastController(interactor);
+        this.searchPanel.setCityChosenListener(location -> {
+            this.currentWeatherController.execute(location);
+            this.tomorrowForecastController.execute(location);
+        });
         return this;
     }
 
