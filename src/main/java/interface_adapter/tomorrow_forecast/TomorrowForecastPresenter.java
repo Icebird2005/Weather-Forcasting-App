@@ -3,7 +3,6 @@ package interface_adapter.tomorrow_forecast;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-import entity.DailyForecast;
 import use_case.tomorrow_forecast.TomorrowForecastOutputBoundary;
 import use_case.tomorrow_forecast.TomorrowForecastOutputData;
 
@@ -29,16 +28,15 @@ public class TomorrowForecastPresenter implements TomorrowForecastOutputBoundary
 
     @Override
     public void prepareSuccessView(TomorrowForecastOutputData outputData) {
-        final DailyForecast forecast = outputData.getForecast();
-
         final TomorrowForecastState state = new TomorrowForecastState();
-        state.setDayText("Tomorrow - " + DAY_FORMAT.format(forecast.getDay()));
-        state.setTemperatureText(Math.round(forecast.getMaxTemperature()) + DEGREES
-                + " / " + Math.round(forecast.getMinTemperature()) + DEGREES);
-        state.setConditionText(forecast.getCondition().getLabel());
-        state.setPrecipitationText("Rain or snow " + forecast.getPrecipitationProbability() + "%");
-        state.setWindText("Wind up to " + Math.round(forecast.getWindSpeed()) + " km/h");
-        state.setAdviceText(forecast.getAdvice());
+        state.setDayText("Tomorrow - " + DAY_FORMAT.format(outputData.getDay()));
+        state.setTemperatureText(Math.round(outputData.getMaxTemperature()) + DEGREES
+                + " / " + Math.round(outputData.getMinTemperature()) + DEGREES);
+        state.setConditionText(outputData.getCondition());
+        state.setPrecipitationText("Rain or snow "
+                + outputData.getPrecipitationProbability() + "%");
+        state.setWindText("Wind up to " + Math.round(outputData.getWindSpeed()) + " km/h");
+        state.setAdviceText(outputData.getAdvice());
 
         this.viewModel.setState(state);
         this.viewModel.firePropertyChanged();

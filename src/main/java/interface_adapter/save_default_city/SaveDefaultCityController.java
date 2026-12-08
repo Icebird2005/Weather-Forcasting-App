@@ -1,6 +1,6 @@
 package interface_adapter.save_default_city;
 
-import entity.Location;
+import use_case.CityData;
 import use_case.save_default_city.SaveDefaultCityInputBoundary;
 import use_case.save_default_city.SaveDefaultCityInputData;
 
@@ -21,10 +21,10 @@ public class SaveDefaultCityController {
 
     /**
      * Remembers the given city.
-     * @param location the city to remember
+     * @param city the city to remember
      */
-    public void save(Location location) {
-        this.interactor.save(new SaveDefaultCityInputData(location));
+    public void save(CityData city) {
+        this.interactor.save(new SaveDefaultCityInputData(city));
     }
 
     /**

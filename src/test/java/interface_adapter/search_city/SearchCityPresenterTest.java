@@ -5,6 +5,7 @@ import java.util.List;
 import entity.Location;
 import org.junit.jupiter.api.Test;
 
+import use_case.CityData;
 import use_case.search_city.CitySuggestionsOutputData;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SearchCityPresenterTest {
 
-    private static final Location TORONTO =
-            new Location(6167865L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163);
+    private static final CityData TORONTO = CityData.of(
+            new Location(6167865L, "Toronto", "Ontario", "Canada", 43.70011, -79.4163));
 
     @Test
     void testTheMatchesAreShown() {
@@ -25,6 +26,7 @@ class SearchCityPresenterTest {
         final SearchCityState state = viewModel.getState();
         assertEquals("tor", state.getQuery());
         assertEquals(1, state.getSuggestions().size());
+        assertEquals("Toronto - Ontario, Canada", state.getSuggestions().get(0).displayName());
         assertEquals("", state.getErrorMessage());
     }
 

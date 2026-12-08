@@ -20,7 +20,6 @@ import data_access.OpenMeteoGeocodingDataAccessObject;
 import data_access.OpenMeteoWeatherDataAccessObject;
 import data_access.RemoteGeocodingSuggestionHandler;
 import data_access.SuggestionHandler;
-import entity.Location;
 import interface_adapter.current_weather.CurrentWeatherController;
 import interface_adapter.current_weather.CurrentWeatherPresenter;
 import interface_adapter.current_weather.CurrentWeatherViewModel;
@@ -32,6 +31,7 @@ import interface_adapter.search_city.SearchCityViewModel;
 import interface_adapter.tomorrow_forecast.TomorrowForecastController;
 import interface_adapter.tomorrow_forecast.TomorrowForecastPresenter;
 import interface_adapter.tomorrow_forecast.TomorrowForecastViewModel;
+import use_case.CityData;
 import use_case.current_weather.CurrentWeatherDataAccessInterface;
 import use_case.current_weather.CurrentWeatherInputBoundary;
 import use_case.current_weather.CurrentWeatherInteractor;
@@ -242,8 +242,8 @@ public class AppBuilder {
         return application;
     }
 
-    private void showCity(Location location) {
-        this.currentWeatherController.execute(location);
-        this.tomorrowForecastController.execute(location);
+    private void showCity(CityData city) {
+        this.currentWeatherController.execute(city);
+        this.tomorrowForecastController.execute(city);
     }
 }

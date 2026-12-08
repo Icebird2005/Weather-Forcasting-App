@@ -1,23 +1,23 @@
 package use_case.current_weather;
 
-import entity.Location;
+import use_case.CityData;
 
 /**
  * The city the user picked.
  */
 public class CurrentWeatherInputData {
 
-    private final Location location;
+    private final CityData city;
 
     /**
      * Creates the input data.
-     * @param location the city the user picked
+     * @param city the city the user picked
      */
-    public CurrentWeatherInputData(Location location) {
-        this.location = location;
+    public CurrentWeatherInputData(CityData city) {
+        this.city = city;
     }
 
-    public Location getLocation() {
-        return this.location;
+    public CityData getCity() {
+        return this.city;
     }
 }

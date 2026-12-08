@@ -28,8 +28,15 @@ public class TomorrowForecastInteractor implements TomorrowForecastInputBoundary
     public void execute(TomorrowForecastInputData inputData) {
         try {
             final DailyForecast forecast =
-                    this.dataAccess.getTomorrowForecast(inputData.getLocation());
-            this.presenter.prepareSuccessView(new TomorrowForecastOutputData(forecast));
+                    this.dataAccess.getTomorrowForecast(inputData.getCity().toLocation());
+            this.presenter.prepareSuccessView(new TomorrowForecastOutputData(
+                    forecast.getDay(),
+                    forecast.getMinTemperature(),
+                    forecast.getMaxTemperature(),
+                    forecast.getPrecipitationProbability(),
+                    forecast.getWindSpeed(),
+                    forecast.getCondition().getLabel(),
+                    forecast.getAdvice()));
         }
         catch (RemoteServiceException problem) {
             this.presenter.prepareFailView(FAILURE_MESSAGE);

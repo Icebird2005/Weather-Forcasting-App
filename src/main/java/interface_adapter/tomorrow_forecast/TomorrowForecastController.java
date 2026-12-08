@@ -1,6 +1,6 @@
 package interface_adapter.tomorrow_forecast;
 
-import entity.Location;
+import use_case.CityData;
 import use_case.tomorrow_forecast.TomorrowForecastInputBoundary;
 import use_case.tomorrow_forecast.TomorrowForecastInputData;
 
@@ -21,9 +21,9 @@ public class TomorrowForecastController {
 
     /**
      * Asks for tomorrow at the given city.
-     * @param location the city the user picked
+     * @param city the city the user picked
      */
-    public void execute(Location location) {
-        this.interactor.execute(new TomorrowForecastInputData(location));
+    public void execute(CityData city) {
+        this.interactor.execute(new TomorrowForecastInputData(city));
     }
 }

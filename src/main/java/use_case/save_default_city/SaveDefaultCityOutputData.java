@@ -2,24 +2,24 @@ package use_case.save_default_city;
 
 import java.util.Optional;
 
-import entity.Location;
+import use_case.CityData;
 
 /**
- * The city that was remembered.
+ * The city that was remembered, as plain data.
  */
 public class SaveDefaultCityOutputData {
 
-    private final Optional<Location> city;
+    private final Optional<CityData> city;
 
     /**
      * Creates the output data.
      * @param city the remembered city, or empty
      */
-    public SaveDefaultCityOutputData(Optional<Location> city) {
+    public SaveDefaultCityOutputData(Optional<CityData> city) {
         this.city = city;
     }
 
-    public Optional<Location> getCity() {
+    public Optional<CityData> getCity() {
         return this.city;
     }
 }

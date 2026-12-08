@@ -1,23 +1,23 @@
 package use_case.save_default_city;
 
-import entity.Location;
+import use_case.CityData;
 
 /**
  * The city to remember.
  */
 public class SaveDefaultCityInputData {
 
-    private final Location location;
+    private final CityData city;
 
     /**
      * Creates the input data.
-     * @param location the city the user picked
+     * @param city the city the user picked
      */
-    public SaveDefaultCityInputData(Location location) {
-        this.location = location;
+    public SaveDefaultCityInputData(CityData city) {
+        this.city = city;
     }
 
-    public Location getLocation() {
-        return this.location;
+    public CityData getCity() {
+        return this.city;
     }
 }

@@ -24,11 +24,11 @@ import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-import entity.Location;
 import interface_adapter.CityChosenListener;
 import interface_adapter.search_city.SearchCityController;
 import interface_adapter.search_city.SearchCityState;
 import interface_adapter.search_city.SearchCityViewModel;
+import use_case.CityData;
 
 /**
  * The View for finding a city. The matches appear in a small list under the
@@ -43,8 +43,8 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
 
     private final JTextField cityInputField = new JTextField(24);
     private final JLabel statusLabel = new JLabel(" ");
-    private final DefaultListModel<Location> suggestions = new DefaultListModel<>();
-    private final JList<Location> suggestionList = new JList<>(this.suggestions);
+    private final DefaultListModel<CityData> suggestions = new DefaultListModel<>();
+    private final JList<CityData> suggestionList = new JList<>(this.suggestions);
     private final JPopupMenu popup = new JPopupMenu();
     private final Timer typingTimer;
 
@@ -152,7 +152,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
 
     private void showState(SearchCityState state) {
         this.suggestions.clear();
-        for (Location city : state.getSuggestions()) {
+        for (CityData city : state.getSuggestions()) {
             this.suggestions.addElement(city);
         }
 
@@ -211,7 +211,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
     }
 
     private void chooseSelected() {
-        final Location chosen = this.suggestionList.getSelectedValue();
+        final CityData chosen = this.suggestionList.getSelectedValue();
         if (chosen != null) {
             this.choosing = true;
             this.cityInputField.setText(chosen.displayName());
@@ -233,8 +233,8 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
         public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                       boolean selected, boolean focused) {
             final String text;
-            if (value instanceof Location) {
-                text = ((Location) value).displayName();
+            if (value instanceof CityData) {
+                text = ((CityData) value).displayName();
             }
             else {
                 text = "";
