@@ -20,7 +20,8 @@ class OpenMeteoGeocodingDataAccessObjectTest {
     @Test
     void testSearchReadsTheCity() throws RemoteServiceException {
         final OpenMeteoGeocodingDataAccessObject dataAccess =
-                new OpenMeteoGeocodingDataAccessObject(new FakeClient(ONE_CITY));
+                new OpenMeteoGeocodingDataAccessObject(new FakeHttpClient(ONE_CITY));
+
         final List<Location> found = dataAccess.search("Toronto", 8);
 
         assertEquals(1, found.size());
@@ -31,44 +32,28 @@ class OpenMeteoGeocodingDataAccessObjectTest {
 
     @Test
     void testSearchAsksForTheRightAddress() throws RemoteServiceException {
-        final FakeClient client = new FakeClient(ONE_CITY);
+        final FakeHttpClient client = new FakeHttpClient(ONE_CITY);
+
         new OpenMeteoGeocodingDataAccessObject(client).search("New York", 8);
 
-        assertTrue(client.requestedUrl.contains("name=New%20York"));
-        assertTrue(client.requestedUrl.contains("count=8"));
-        assertTrue(client.requestedUrl.contains("language=en"));
+        assertTrue(client.getRequestedUrl().contains("name=New%20York"));
+        assertTrue(client.getRequestedUrl().contains("count=8"));
+        assertTrue(client.getRequestedUrl().contains("language=en"));
     }
 
     @Test
     void testNoResultsMeansAnEmptyList() throws RemoteServiceException {
         final OpenMeteoGeocodingDataAccessObject dataAccess =
-                new OpenMeteoGeocodingDataAccessObject(new FakeClient("{\"generationtime_ms\":0.1}"));
+                new OpenMeteoGeocodingDataAccessObject(new FakeHttpClient("{\"generationtime_ms\":0.1}"));
+
         assertTrue(dataAccess.search("zzzz", 8).isEmpty());
     }
 
     @Test
     void testBrokenAnswerIsReported() {
         final OpenMeteoGeocodingDataAccessObject dataAccess =
-                new OpenMeteoGeocodingDataAccessObject(new FakeClient("not json"));
+                new OpenMeteoGeocodingDataAccessObject(new FakeHttpClient("not json"));
+
         assertThrows(RemoteServiceException.class, () -> dataAccess.search("Toronto", 8));
-    }
-
-    /**
-     * A client that answers with a fixed body and remembers the address.
-     */
-    private static final class FakeClient implements HttpClient {
-
-        private final String answer;
-        private String requestedUrl;
-
-        private FakeClient(String answer) {
-            this.answer = answer;
-        }
-
-        @Override
-        public String get(String url) {
-            this.requestedUrl = url;
-            return this.answer;
-        }
     }
 }
