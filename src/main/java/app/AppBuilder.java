@@ -4,21 +4,32 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 
 import data_access.AliasSuggestionHandler;
+import data_access.CachingJsonClient;
 import data_access.ChainedCitySuggestionDataAccessObject;
 import data_access.CityIndex;
 import data_access.CityIndexLoader;
+import data_access.HttpClient;
 import data_access.HttpJsonClient;
 import data_access.LocalIndexSuggestionHandler;
 import data_access.OpenMeteoGeocodingDataAccessObject;
+import data_access.OpenMeteoWeatherDataAccessObject;
 import data_access.RemoteGeocodingSuggestionHandler;
 import data_access.SuggestionHandler;
+import interface_adapter.current_weather.CurrentWeatherController;
+import interface_adapter.current_weather.CurrentWeatherPresenter;
+import interface_adapter.current_weather.CurrentWeatherViewModel;
 import interface_adapter.search_city.SearchCityController;
 import interface_adapter.search_city.SearchCityPresenter;
 import interface_adapter.search_city.SearchCityViewModel;
+import use_case.current_weather.CurrentWeatherDataAccessInterface;
+import use_case.current_weather.CurrentWeatherInputBoundary;
+import use_case.current_weather.CurrentWeatherInteractor;
+import use_case.current_weather.CurrentWeatherOutputBoundary;
 import use_case.search_city.SearchCityDataAccessInterface;
 import use_case.search_city.SearchCityInputBoundary;
 import use_case.search_city.SearchCityInteractor;
 import use_case.search_city.SearchCityOutputBoundary;
+import view.CurrentWeatherPanel;
 import view.MainView;
 import view.SearchPanel;
 
@@ -32,9 +43,13 @@ import view.SearchPanel;
  */
 public class AppBuilder {
 
+    private final HttpClient httpClient = new CachingJsonClient(new HttpJsonClient());
+
     private MainView mainView;
     private SearchCityViewModel searchCityViewModel;
     private SearchPanel searchPanel;
+    private CurrentWeatherViewModel currentWeatherViewModel;
+    private CurrentWeatherPanel currentWeatherPanel;
 
     /**
      * Adds the main window.
@@ -57,6 +72,17 @@ public class AppBuilder {
     }
 
     /**
+     * Adds the current weather view to the window.
+     * @return this builder
+     */
+    public AppBuilder addCurrentWeatherView() {
+        this.currentWeatherViewModel = new CurrentWeatherViewModel();
+        this.currentWeatherPanel = new CurrentWeatherPanel(this.currentWeatherViewModel);
+        this.mainView.setArea(MainView.Area.CURRENT, this.currentWeatherPanel);
+        return this;
+    }
+
+    /**
      * Adds the Search City Use Case to the application.
      * @return this builder
      */
@@ -66,7 +92,7 @@ public class AppBuilder {
         final SuggestionHandler local = new LocalIndexSuggestionHandler(index);
         final SuggestionHandler shortNames = new AliasSuggestionHandler(index);
         final SuggestionHandler remote = new RemoteGeocodingSuggestionHandler(
-                new OpenMeteoGeocodingDataAccessObject(new HttpJsonClient()));
+                new OpenMeteoGeocodingDataAccessObject(this.httpClient));
         local.setNext(shortNames);
         shortNames.setNext(remote);
 
@@ -78,6 +104,24 @@ public class AppBuilder {
 
         final SearchCityController controller = new SearchCityController(interactor);
         this.searchPanel.setSearchCityController(controller);
+        return this;
+    }
+
+    /**
+     * Adds the Current Weather Use Case to the application.
+     * @return this builder
+     */
+    public AppBuilder addCurrentWeatherUseCase() {
+        final CurrentWeatherDataAccessInterface dataAccess =
+                new OpenMeteoWeatherDataAccessObject(this.httpClient);
+
+        final CurrentWeatherOutputBoundary presenter =
+                new CurrentWeatherPresenter(this.currentWeatherViewModel);
+        final CurrentWeatherInputBoundary interactor =
+                new CurrentWeatherInteractor(dataAccess, presenter);
+
+        final CurrentWeatherController controller = new CurrentWeatherController(interactor);
+        this.searchPanel.setCityChosenListener(controller::execute);
         return this;
     }
 

@@ -48,6 +48,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
     private final Timer typingTimer;
 
     private SearchCityController controller;
+    private CityChosenListener cityChosen;
     private boolean choosing;
 
     /**
@@ -109,6 +110,14 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
      */
     public void setSearchCityController(SearchCityController controller) {
         this.controller = controller;
+    }
+
+    /**
+     * Gives the panel something to tell when the user picks a city.
+     * @param cityChosen the listener to tell
+     */
+    public void setCityChosenListener(CityChosenListener cityChosen) {
+        this.cityChosen = cityChosen;
     }
 
     @Override
@@ -208,6 +217,9 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
             this.choosing = false;
             this.popup.setVisible(false);
             this.statusLabel.setText("Selected " + chosen.displayName());
+            if (this.cityChosen != null) {
+                this.cityChosen.cityChosen(chosen);
+            }
         }
     }
 

@@ -20,7 +20,9 @@ public final class Main {
         final JFrame application = appBuilder
                 .addMainView()
                 .addSearchCityView()
+                .addCurrentWeatherView()
                 .addSearchCityUseCase()
+                .addCurrentWeatherUseCase()
                 .build();
 
         application.pack();
