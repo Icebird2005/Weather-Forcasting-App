@@ -26,8 +26,8 @@ public class CityData {
      */
     public CityData(String name, String region, String country, double latitude, double longitude) {
         this.name = name;
-        this.region = region;
-        this.country = country;
+        this.region = region == null ? "" : region;
+        this.country = country == null ? "" : country;
         this.latitude = latitude;
         this.longitude = longitude;
     }
@@ -47,7 +47,7 @@ public class CityData {
      * @return the city entity
      */
     public Location toLocation() {
-        return new Location(0L, this.name, this.region, this.country, this.latitude, this.longitude);
+        return new Location(this.name, this.region, this.country, this.latitude, this.longitude);
     }
 
     public String getName() {
