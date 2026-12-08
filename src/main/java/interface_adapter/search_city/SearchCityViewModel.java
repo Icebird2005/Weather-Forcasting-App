@@ -7,6 +7,9 @@ import interface_adapter.ViewModel;
  */
 public class SearchCityViewModel extends ViewModel<SearchCityState> {
 
+    /**
+     * Creates the view model.
+     */
     public SearchCityViewModel() {
         super("search");
         setState(new SearchCityState());

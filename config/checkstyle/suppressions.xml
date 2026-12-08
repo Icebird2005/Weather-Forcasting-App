@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<!--
+    Every entry here is a deliberate choice, not a way to make the build pass.
+-->
+<suppressions>
+
+    <!-- Layout numbers and font sizes read better next to the widget they belong to. -->
+    <suppress checks="MagicNumber" files="[\\/]view[\\/]"/>
+
+    <!-- The WMO weather codes are the domain vocabulary; naming 45, 51, 61, 71 ... helps nobody. -->
+    <suppress checks="MagicNumber" files="WeatherCondition\.java"/>
+
+    <!-- Tests use fixture numbers, and their anonymous classes have empty bodies on purpose. -->
+    <suppress checks="MagicNumber|MissingJavadocType|MissingJavadocMethod|EmptyBlock"
+              files="[\\/]src[\\/]test[\\/]"/>
+
+</suppressions>

@@ -7,6 +7,9 @@ import interface_adapter.ViewModel;
  */
 public class CurrentWeatherViewModel extends ViewModel<CurrentWeatherState> {
 
+    /**
+     * Creates the view model.
+     */
     public CurrentWeatherViewModel() {
         super("current weather");
         setState(new CurrentWeatherState());
