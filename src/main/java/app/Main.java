@@ -21,8 +21,10 @@ public final class Main {
                 .addMainView()
                 .addSearchCityView()
                 .addCurrentWeatherView()
+                .addTomorrowForecastView()
                 .addSearchCityUseCase()
                 .addCurrentWeatherUseCase()
+                .addTomorrowForecastUseCase()
                 .build();
 
         application.pack();
