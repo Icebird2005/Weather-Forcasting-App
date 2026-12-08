@@ -25,6 +25,7 @@ class CurrentWeatherPresenterTest {
                 .prepareSuccessView(new CurrentWeatherOutputData(SNAPSHOT));
 
         final CurrentWeatherState state = viewModel.getState();
+        assertEquals(TORONTO, state.getLocation());
         assertEquals("Toronto - Ontario, Canada", state.getCityText());
         assertEquals("-1 \u00B0C", state.getTemperatureText());
         assertEquals("Feels like -5 \u00B0C", state.getFeelsLikeText());

@@ -1,6 +1,10 @@
 package app;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 import javax.swing.JFrame;
+import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 
 import data_access.AliasSuggestionHandler;
@@ -8,6 +12,7 @@ import data_access.CachingJsonClient;
 import data_access.ChainedCitySuggestionDataAccessObject;
 import data_access.CityIndex;
 import data_access.CityIndexLoader;
+import data_access.FileDefaultCityDataAccessObject;
 import data_access.HttpClient;
 import data_access.HttpJsonClient;
 import data_access.LocalIndexSuggestionHandler;
@@ -15,9 +20,12 @@ import data_access.OpenMeteoGeocodingDataAccessObject;
 import data_access.OpenMeteoWeatherDataAccessObject;
 import data_access.RemoteGeocodingSuggestionHandler;
 import data_access.SuggestionHandler;
+import entity.Location;
 import interface_adapter.current_weather.CurrentWeatherController;
 import interface_adapter.current_weather.CurrentWeatherPresenter;
 import interface_adapter.current_weather.CurrentWeatherViewModel;
+import interface_adapter.save_default_city.SaveDefaultCityController;
+import interface_adapter.save_default_city.SaveDefaultCityPresenter;
 import interface_adapter.search_city.SearchCityController;
 import interface_adapter.search_city.SearchCityPresenter;
 import interface_adapter.search_city.SearchCityViewModel;
@@ -28,6 +36,10 @@ import use_case.current_weather.CurrentWeatherDataAccessInterface;
 import use_case.current_weather.CurrentWeatherInputBoundary;
 import use_case.current_weather.CurrentWeatherInteractor;
 import use_case.current_weather.CurrentWeatherOutputBoundary;
+import use_case.save_default_city.SaveDefaultCityDataAccessInterface;
+import use_case.save_default_city.SaveDefaultCityInputBoundary;
+import use_case.save_default_city.SaveDefaultCityInteractor;
+import use_case.save_default_city.SaveDefaultCityOutputBoundary;
 import use_case.search_city.SearchCityDataAccessInterface;
 import use_case.search_city.SearchCityInputBoundary;
 import use_case.search_city.SearchCityInteractor;
@@ -37,6 +49,7 @@ import use_case.tomorrow_forecast.TomorrowForecastInputBoundary;
 import use_case.tomorrow_forecast.TomorrowForecastInteractor;
 import use_case.tomorrow_forecast.TomorrowForecastOutputBoundary;
 import view.CurrentWeatherPanel;
+import view.DefaultCityPanel;
 import view.MainView;
 import view.SearchPanel;
 import view.TomorrowPanel;
@@ -51,6 +64,8 @@ import view.TomorrowPanel;
  */
 public class AppBuilder {
 
+    private static final String DEFAULT_CITY_FILE = "data/default-city.json";
+
     private final HttpClient httpClient = new CachingJsonClient(new HttpJsonClient());
 
     private MainView mainView;
@@ -62,6 +77,8 @@ public class AppBuilder {
     private TomorrowForecastViewModel tomorrowForecastViewModel;
     private TomorrowPanel tomorrowPanel;
     private TomorrowForecastController tomorrowForecastController;
+    private DefaultCityPanel defaultCityPanel;
+    private SaveDefaultCityController saveDefaultCityController;
 
     /**
      * Adds the main window.
@@ -102,6 +119,16 @@ public class AppBuilder {
         this.tomorrowForecastViewModel = new TomorrowForecastViewModel();
         this.tomorrowPanel = new TomorrowPanel(this.tomorrowForecastViewModel);
         this.mainView.setArea(MainView.Area.TOMORROW, this.tomorrowPanel);
+        return this;
+    }
+
+    /**
+     * Adds the default city view to the bottom of the window.
+     * @return this builder
+     */
+    public AppBuilder addDefaultCityView() {
+        this.defaultCityPanel = new DefaultCityPanel(this.currentWeatherViewModel);
+        this.mainView.setArea(MainView.Area.DEFAULT_CITY, this.defaultCityPanel);
         return this;
     }
 
@@ -148,8 +175,7 @@ public class AppBuilder {
     }
 
     /**
-     * Adds the Tomorrow Use Case to the application, and tells the search box
-     * who to call when the user picks a city.
+     * Adds the Tomorrow Use Case to the application.
      * @return this builder
      */
     public AppBuilder addTomorrowForecastUseCase() {
@@ -162,11 +188,41 @@ public class AppBuilder {
                 new TomorrowForecastInteractor(dataAccess, presenter);
 
         this.tomorrowForecastController = new TomorrowForecastController(interactor);
-        this.searchPanel.setCityChosenListener(location -> {
-            this.currentWeatherController.execute(location);
-            this.tomorrowForecastController.execute(location);
-        });
         return this;
+    }
+
+    /**
+     * Adds the Saved City Use Case to the application, and tells the search box
+     * and the default city button who to call.
+     * @return this builder
+     */
+    public AppBuilder addSaveDefaultCityUseCase() {
+        final SaveDefaultCityDataAccessInterface dataAccess =
+                new FileDefaultCityDataAccessObject(DEFAULT_CITY_FILE);
+
+        final SaveDefaultCityOutputBoundary presenter = new SaveDefaultCityPresenter(this::showCity);
+        final SaveDefaultCityInputBoundary interactor =
+                new SaveDefaultCityInteractor(dataAccess, presenter);
+
+        this.saveDefaultCityController = new SaveDefaultCityController(interactor);
+        this.defaultCityPanel.setSaveDefaultCityController(this.saveDefaultCityController);
+        this.searchPanel.setCityChosenListener(this::showCity);
+        return this;
+    }
+
+    /**
+     * Opens on the remembered city, in the background so the window is not held up.
+     * The window calls this itself once it is on screen, so the start up cannot
+     * forget it.
+     */
+    private void restoreDefaultCity() {
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                saveDefaultCityController.load();
+                return null;
+            }
+        }.execute();
     }
 
     /**
@@ -177,6 +233,17 @@ public class AppBuilder {
         final JFrame application = new JFrame("Weather");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         application.setContentPane(this.mainView);
+        application.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent event) {
+                restoreDefaultCity();
+            }
+        });
         return application;
+    }
+
+    private void showCity(Location location) {
+        this.currentWeatherController.execute(location);
+        this.tomorrowForecastController.execute(location);
     }
 }

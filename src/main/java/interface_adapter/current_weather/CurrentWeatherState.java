@@ -1,10 +1,13 @@
 package interface_adapter.current_weather;
 
+import entity.Location;
+
 /**
  * What the current weather card shows.
  */
 public class CurrentWeatherState {
 
+    private Location location;
     private String cityText = "";
     private String temperatureText = "";
     private String feelsLikeText = "";
@@ -67,5 +70,17 @@ public class CurrentWeatherState {
 
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
+    }
+
+    /**
+     * The city this card is showing, or null when it is showing nothing.
+     * @return the city on the card
+     */
+    public Location getLocation() {
+        return this.location;
+    }
+
+    public void setLocation(Location location) {
+        this.location = location;
     }
 }

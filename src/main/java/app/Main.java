@@ -22,9 +22,11 @@ public final class Main {
                 .addSearchCityView()
                 .addCurrentWeatherView()
                 .addTomorrowForecastView()
+                .addDefaultCityView()
                 .addSearchCityUseCase()
                 .addCurrentWeatherUseCase()
                 .addTomorrowForecastUseCase()
+                .addSaveDefaultCityUseCase()
                 .build();
 
         application.pack();
