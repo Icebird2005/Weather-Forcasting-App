@@ -1,5 +1,8 @@
 package data_access;
 
+import java.time.LocalDate;
+
+import entity.DailyForecast;
 import entity.Location;
 import entity.WeatherCondition;
 import entity.WeatherSnapshot;
@@ -22,6 +25,11 @@ class OpenMeteoWeatherDataAccessObjectTest {
             + "\"relative_humidity_2m\":78,\"apparent_temperature\":-5.0,"
             + "\"is_day\":0,\"weather_code\":71,\"wind_speed_10m\":14.4}}";
 
+    private static final String DAILY_ANSWER = "{\"daily\":{\"time\":[\"2026-12-08\",\"2026-12-09\"],"
+            + "\"weather_code\":[3,71],\"temperature_2m_max\":[2.5,-3.0],"
+            + "\"temperature_2m_min\":[-2.0,-9.5],\"precipitation_probability_max\":[20,80],"
+            + "\"wind_speed_10m_max\":[15.0,25.0]}}";
+
     @Test
     void testReadsTheCurrentWeather() throws RemoteServiceException {
         final OpenMeteoWeatherDataAccessObject dataAccess =
@@ -39,7 +47,7 @@ class OpenMeteoWeatherDataAccessObjectTest {
     }
 
     @Test
-    void testAsksForTheRightAddress() throws RemoteServiceException {
+    void testAsksForTheRightCurrentAddress() throws RemoteServiceException {
         final FakeHttpClient client = new FakeHttpClient(ANSWER);
 
         new OpenMeteoWeatherDataAccessObject(client).getCurrentWeather(TORONTO);
@@ -51,10 +59,44 @@ class OpenMeteoWeatherDataAccessObjectTest {
     }
 
     @Test
-    void testBrokenAnswerIsReported() {
+    void testBrokenCurrentAnswerIsReported() {
         final OpenMeteoWeatherDataAccessObject dataAccess =
                 new OpenMeteoWeatherDataAccessObject(new FakeHttpClient("{\"current\":{}}"));
 
         assertThrows(RemoteServiceException.class, () -> dataAccess.getCurrentWeather(TORONTO));
+    }
+
+    @Test
+    void testReadsTomorrow() throws RemoteServiceException {
+        final OpenMeteoWeatherDataAccessObject dataAccess =
+                new OpenMeteoWeatherDataAccessObject(new FakeHttpClient(DAILY_ANSWER));
+
+        final DailyForecast forecast = dataAccess.getTomorrowForecast(TORONTO);
+
+        assertEquals(LocalDate.of(2026, 12, 9), forecast.getDay());
+        assertEquals(-9.5, forecast.getMinTemperature(), 0.001);
+        assertEquals(-3.0, forecast.getMaxTemperature(), 0.001);
+        assertEquals(WeatherCondition.SNOW, forecast.getCondition());
+        assertEquals(80, forecast.getPrecipitationProbability());
+        assertEquals(25.0, forecast.getWindSpeed(), 0.001);
+    }
+
+    @Test
+    void testTheForecastAddressAsksForTwoDays() throws RemoteServiceException {
+        final FakeHttpClient client = new FakeHttpClient(DAILY_ANSWER);
+
+        new OpenMeteoWeatherDataAccessObject(client).getTomorrowForecast(TORONTO);
+
+        assertTrue(client.getRequestedUrl().contains("forecast_days=2"));
+        assertTrue(client.getRequestedUrl().contains("precipitation_probability_max"));
+        assertTrue(client.getRequestedUrl().contains("timezone=auto"));
+    }
+
+    @Test
+    void testOnlyOneDayIsReported() {
+        final OpenMeteoWeatherDataAccessObject dataAccess = new OpenMeteoWeatherDataAccessObject(
+                new FakeHttpClient("{\"daily\":{\"time\":[\"2026-12-08\"]}}"));
+
+        assertThrows(RemoteServiceException.class, () -> dataAccess.getTomorrowForecast(TORONTO));
     }
 }
