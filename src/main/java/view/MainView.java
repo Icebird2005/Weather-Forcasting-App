@@ -5,9 +5,11 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
 
-import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -32,12 +34,12 @@ public class MainView extends JPanel {
     }
 
     private static final int GAP = 16;
+    private static final int OUTER_PADDING_H = 22;
+    private static final int OUTER_PADDING_V = 18;
     private static final int WINDOW_WIDTH = 980;
     private static final int WINDOW_HEIGHT = 680;
-    private static final Color BACKGROUND = new Color(0xF4F6F9);
-    private static final Color MUTED = new Color(0x8A94A6);
-    private static final Font TITLE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 22);
-    private static final Font TEXT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
+    private static final int MIN_WIDTH = 820;
+    private static final int MIN_HEIGHT = 580;
 
     private final JPanel searchArea = createArea("Search a city");
     private final JPanel currentArea = createArea("Current weather");
@@ -48,14 +50,15 @@ public class MainView extends JPanel {
      * Creates the main window with four empty areas.
      */
     public MainView() {
-        this.setLayout(new BorderLayout());
-        this.setBackground(BACKGROUND);
-        this.setBorder(new EmptyBorder(GAP, GAP, GAP, GAP));
+        this.setLayout(new BorderLayout(0, GAP));
+        this.setOpaque(true);
+        this.setBorder(new EmptyBorder(OUTER_PADDING_V, OUTER_PADDING_H, OUTER_PADDING_V, OUTER_PADDING_H));
         this.setPreferredSize(new Dimension(WINDOW_WIDTH, WINDOW_HEIGHT));
+        this.setMinimumSize(new Dimension(MIN_WIDTH, MIN_HEIGHT));
 
         this.add(createHeader(), BorderLayout.NORTH);
         this.add(createBody(), BorderLayout.CENTER);
-        this.add(defaultCityArea, BorderLayout.SOUTH);
+        this.add(this.defaultCityArea, BorderLayout.SOUTH);
     }
 
     /**
@@ -71,65 +74,100 @@ public class MainView extends JPanel {
         target.repaint();
     }
 
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        final Graphics2D g2 = (Graphics2D) graphics.create();
+        try {
+            WeatherTheme.applyQualityHints(g2);
+            g2.setPaint(new GradientPaint(
+                    0f, 0f, WeatherTheme.WINDOW_BG_TOP,
+                    0f, this.getHeight(), WeatherTheme.WINDOW_BG_BOTTOM));
+            g2.fillRect(0, 0, this.getWidth(), this.getHeight());
+        }
+        finally {
+            g2.dispose();
+        }
+    }
+
     private JPanel getAreaPanel(Area area) {
         final JPanel target;
         if (area == Area.SEARCH) {
-            target = searchArea;
+            target = this.searchArea;
         }
         else if (area == Area.CURRENT) {
-            target = currentArea;
+            target = this.currentArea;
         }
         else if (area == Area.TOMORROW) {
-            target = tomorrowArea;
+            target = this.tomorrowArea;
         }
         else {
-            target = defaultCityArea;
+            target = this.defaultCityArea;
         }
         return target;
     }
 
     private static JPanel createHeader() {
+        final RoundedCardPanel iconBadge = new RoundedCardPanel();
+        iconBadge.setShowShadow(false);
+        iconBadge.setArc(14);
+        iconBadge.setGradientFill(new Color(0x2563EB), new Color(0x60A5FA), null);
+        iconBadge.setLayout(new BorderLayout());
+        iconBadge.setPreferredSize(new Dimension(42, 42));
+        final JLabel badgeIcon = new JLabel(WeatherIcon.forCondition("Partly cloudy", 26, true),
+                SwingConstants.CENTER);
+        iconBadge.add(badgeIcon, BorderLayout.CENTER);
+
         final JLabel title = new JLabel("Weather");
-        title.setFont(TITLE_FONT);
+        title.setFont(WeatherTheme.font(Font.BOLD, 24));
+        title.setForeground(WeatherTheme.TEXT_PRIMARY);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        final JLabel subtitle = new JLabel("Type a city to see the weather now and tomorrow.");
-        subtitle.setFont(TEXT_FONT);
-        subtitle.setForeground(MUTED);
+        final JLabel subtitle = new JLabel("Live conditions and tomorrow's forecast at a glance");
+        subtitle.setFont(WeatherTheme.font(Font.PLAIN, 13));
+        subtitle.setForeground(WeatherTheme.TEXT_MUTED);
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        final JPanel header = new JPanel();
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        final JPanel titleStack = new JPanel();
+        titleStack.setLayout(new BoxLayout(titleStack, BoxLayout.Y_AXIS));
+        titleStack.setOpaque(false);
+        titleStack.add(title);
+        titleStack.add(subtitle);
+
+        final JPanel header = new JPanel(new BorderLayout(12, 0));
         header.setOpaque(false);
-        header.setBorder(new EmptyBorder(0, 0, GAP, 0));
-        header.add(title);
-        header.add(subtitle);
+        header.setBorder(new EmptyBorder(0, 2, 2, 2));
+        header.add(iconBadge, BorderLayout.WEST);
+        header.add(titleStack, BorderLayout.CENTER);
         return header;
     }
 
     private JPanel createBody() {
         final JPanel cards = new JPanel(new GridLayout(1, 2, GAP, GAP));
         cards.setOpaque(false);
-        cards.add(currentArea);
-        cards.add(tomorrowArea);
+        cards.add(this.currentArea);
+        cards.add(this.tomorrowArea);
 
         final JPanel body = new JPanel(new BorderLayout(0, GAP));
         body.setOpaque(false);
-        body.add(searchArea, BorderLayout.NORTH);
+        body.add(this.searchArea, BorderLayout.NORTH);
         body.add(cards, BorderLayout.CENTER);
         return body;
     }
 
     private static JPanel createArea(String hint) {
+        final RoundedCardPanel placeholderCard = new RoundedCardPanel();
+        placeholderCard.setLayout(new BorderLayout());
+
         final JLabel placeholder = new JLabel(hint, SwingConstants.CENTER);
-        placeholder.setForeground(MUTED);
-        placeholder.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createDashedBorder(MUTED),
-                new EmptyBorder(24, 24, 24, 24)));
+        placeholder.setFont(WeatherTheme.font(Font.PLAIN, 13));
+        placeholder.setForeground(WeatherTheme.TEXT_MUTED);
+        placeholder.setBorder(new EmptyBorder(24, 24, 24, 24));
+        placeholderCard.add(placeholder, BorderLayout.CENTER);
 
         final JPanel area = new JPanel(new BorderLayout());
         area.setOpaque(false);
-        area.add(placeholder, BorderLayout.CENTER);
+        area.add(placeholderCard, BorderLayout.CENTER);
         return area;
     }
 }

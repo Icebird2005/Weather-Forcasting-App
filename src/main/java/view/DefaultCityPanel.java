@@ -1,13 +1,15 @@
 package view;
 
+import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
 
 import interface_adapter.current_weather.CurrentWeatherState;
 import interface_adapter.current_weather.CurrentWeatherViewModel;
@@ -18,13 +20,13 @@ import use_case.CityData;
  * The View for the default city. The button remembers the city that is on the
  * current weather card, so the app can open on it next time.
  */
-public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
+public class DefaultCityPanel extends RoundedCardPanel implements PropertyChangeListener {
 
     private static final String SAVE_LABEL = "Save as default city";
     private static final String CLEAR_LABEL = "Clear default city";
 
-    private final JButton saveButton = new JButton(SAVE_LABEL);
-    private final JButton clearButton = new JButton(CLEAR_LABEL);
+    private final RoundedButton saveButton = new RoundedButton(SAVE_LABEL, RoundedButton.Variant.PRIMARY);
+    private final RoundedButton clearButton = new RoundedButton(CLEAR_LABEL, RoundedButton.Variant.SECONDARY);
     private final JLabel statusLabel = new JLabel(" ");
 
     private SaveDefaultCityController controller;
@@ -37,15 +39,30 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
     public DefaultCityPanel(CurrentWeatherViewModel viewModel) {
         viewModel.addPropertyChangeListener(this);
 
+        this.setArc(WeatherTheme.PILL_ARC);
+        this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+        this.setLayout(new BorderLayout());
+
         this.saveButton.setEnabled(false);
         this.saveButton.addActionListener(event -> save());
         this.clearButton.addActionListener(event -> clear());
 
-        this.setLayout(new FlowLayout(FlowLayout.CENTER, 12, 8));
-        this.setOpaque(false);
-        this.add(this.saveButton);
-        this.add(this.clearButton);
-        this.add(this.statusLabel);
+        this.statusLabel.setFont(WeatherTheme.font(Font.PLAIN, 13));
+        this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        this.statusLabel.setText("Select a city to save it as your default startup location.");
+
+        final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(this.clearButton);
+        buttons.add(this.saveButton);
+
+        final JPanel content = new JPanel(new BorderLayout(16, 0));
+        content.setOpaque(false);
+        content.setBorder(new EmptyBorder(10, 16, 10, 12));
+        content.add(this.statusLabel, BorderLayout.CENTER);
+        content.add(buttons, BorderLayout.EAST);
+
+        this.add(content, BorderLayout.CENTER);
     }
 
     /**
@@ -65,12 +82,19 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
     private void showState(CurrentWeatherState state) {
         this.currentCity = state.getCity();
         this.saveButton.setEnabled(this.currentCity != null);
-        this.statusLabel.setText(" ");
+        this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        if (this.currentCity != null) {
+            this.statusLabel.setText("Ready to save " + this.currentCity.getName() + " as default.");
+        }
+        else {
+            this.statusLabel.setText("Select a city to save it as your default startup location.");
+        }
     }
 
     private void save() {
         if (this.currentCity != null && this.controller != null) {
             this.controller.save(this.currentCity);
+            this.statusLabel.setForeground(WeatherTheme.SUCCESS_TEXT);
             this.statusLabel.setText("Saved as default city: " + this.currentCity.displayName());
         }
     }
@@ -78,6 +102,7 @@ public class DefaultCityPanel extends JPanel implements PropertyChangeListener {
     private void clear() {
         if (this.controller != null) {
             this.controller.clear();
+            this.statusLabel.setForeground(WeatherTheme.TEXT_SECONDARY);
             this.statusLabel.setText("Default city cleared.");
         }
     }
