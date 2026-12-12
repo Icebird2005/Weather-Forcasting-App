@@ -20,6 +20,7 @@ public final class Main {
         final JFrame application = appBuilder
                 .addMainView()
                 .addThemeToggleView()
+                .addUnitToggleView()
                 .addSearchCityView()
                 .addCurrentWeatherView()
                 .addTomorrowForecastView()
