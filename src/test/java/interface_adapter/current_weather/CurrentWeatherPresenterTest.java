@@ -1,6 +1,9 @@
 package interface_adapter.current_weather;
 
 import entity.Location;
+import interface_adapter.SpeedUnit;
+import interface_adapter.TemperatureUnit;
+import interface_adapter.UnitViewModel;
 import org.junit.jupiter.api.Test;
 
 import use_case.CityData;
@@ -48,6 +51,49 @@ class CurrentWeatherPresenterTest {
         final CurrentWeatherViewModel viewModel = new CurrentWeatherViewModel();
 
         new CurrentWeatherPresenter(viewModel).prepareFailView("Can't reach the weather service.");
+
+        assertEquals("Can't reach the weather service.", viewModel.getState().getErrorMessage());
+    }
+
+    @Test
+    void testSwitchingTemperatureOnlyChangesTheTemperatures() {
+        final CurrentWeatherViewModel viewModel = new CurrentWeatherViewModel();
+        final UnitViewModel units = new UnitViewModel();
+        new CurrentWeatherPresenter(viewModel, units).prepareSuccessView(READING);
+
+        units.selectTemperature(TemperatureUnit.FAHRENHEIT);
+
+        final CurrentWeatherState state = viewModel.getState();
+        assertEquals("29 \u00B0F", state.getTemperatureText());
+        assertEquals("Feels like 23 \u00B0F", state.getFeelsLikeText());
+        assertEquals("Wind 14 km/h", state.getWindText());
+        assertEquals("Humidity 78%", state.getHumidityText());
+
+        units.selectTemperature(TemperatureUnit.CELSIUS);
+        assertEquals("-1 \u00B0C", viewModel.getState().getTemperatureText());
+    }
+
+    @Test
+    void testSwitchingSpeedOnlyChangesTheWind() {
+        final CurrentWeatherViewModel viewModel = new CurrentWeatherViewModel();
+        final UnitViewModel units = new UnitViewModel();
+        new CurrentWeatherPresenter(viewModel, units).prepareSuccessView(READING);
+
+        units.selectSpeed(SpeedUnit.MILES_PER_HOUR);
+
+        assertEquals("Wind 9 mph", viewModel.getState().getWindText());
+        assertEquals("-1 \u00B0C", viewModel.getState().getTemperatureText());
+    }
+
+    @Test
+    void testSwitchingUnitsDoesNotHideAnError() {
+        final CurrentWeatherViewModel viewModel = new CurrentWeatherViewModel();
+        final UnitViewModel units = new UnitViewModel();
+        final CurrentWeatherPresenter presenter = new CurrentWeatherPresenter(viewModel, units);
+        presenter.prepareSuccessView(READING);
+        presenter.prepareFailView("Can't reach the weather service.");
+
+        units.selectTemperature(TemperatureUnit.FAHRENHEIT);
 
         assertEquals("Can't reach the weather service.", viewModel.getState().getErrorMessage());
     }

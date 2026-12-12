@@ -20,6 +20,7 @@ class AppBuilderTest {
         assertDoesNotThrow(() -> new AppBuilder()
                 .addMainView()
                 .addThemeToggleView()
+                .addUnitToggleView()
                 .addSearchCityView()
                 .addCurrentWeatherView()
                 .addTomorrowForecastView()

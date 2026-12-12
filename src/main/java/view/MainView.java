@@ -81,11 +81,21 @@ public class MainView extends JPanel {
     }
 
     /**
-     * Puts the theme switch at the right end of the title bar.
+     * Puts the unit switch at the right end of the title bar.
+     * @param toggle the switch to show
+     */
+    public void setUnitToggle(JComponent toggle) {
+        this.actions.add(toggle);
+        this.actions.revalidate();
+        this.actions.repaint();
+    }
+
+    /**
+     * Puts the theme switch at the right end of the title bar, before the unit switch.
      * @param toggle the switch to show
      */
     public void setThemeToggle(JComponent toggle) {
-        this.actions.add(toggle);
+        this.actions.add(toggle, 0);
         this.actions.revalidate();
         this.actions.repaint();
     }

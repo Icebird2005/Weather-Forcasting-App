@@ -2,6 +2,9 @@ package interface_adapter.tomorrow_forecast;
 
 import java.time.LocalDate;
 
+import interface_adapter.SpeedUnit;
+import interface_adapter.TemperatureUnit;
+import interface_adapter.UnitViewModel;
 import org.junit.jupiter.api.Test;
 
 import use_case.tomorrow_forecast.TomorrowForecastOutputData;
@@ -27,6 +30,25 @@ class TomorrowForecastPresenterTest {
         assertEquals("Wind up to 25 km/h", state.getWindText());
         assertEquals("Take an umbrella.", state.getAdviceText());
         assertEquals("", state.getErrorMessage());
+    }
+
+    @Test
+    void testSwitchingUnitsWordsTheSameForecastAgain() {
+        final TomorrowForecastViewModel viewModel = new TomorrowForecastViewModel();
+        final UnitViewModel units = new UnitViewModel();
+        new TomorrowForecastPresenter(viewModel, units).prepareSuccessView(FORECAST);
+
+        units.selectTemperature(TemperatureUnit.FAHRENHEIT);
+
+        final TomorrowForecastState state = viewModel.getState();
+        assertEquals("27\u00B0 / 15\u00B0", state.getTemperatureText());
+        assertEquals("Wind up to 25 km/h", state.getWindText());
+
+        units.selectSpeed(SpeedUnit.MILES_PER_HOUR);
+
+        assertEquals("27\u00B0 / 15\u00B0", viewModel.getState().getTemperatureText());
+        assertEquals("Wind up to 16 mph", viewModel.getState().getWindText());
+        assertEquals("Rain or snow 80%", viewModel.getState().getPrecipitationText());
     }
 
     @Test

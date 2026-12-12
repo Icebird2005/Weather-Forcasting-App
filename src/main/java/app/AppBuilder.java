@@ -20,6 +20,7 @@ import data_access.OpenMeteoGeocodingDataAccessObject;
 import data_access.OpenMeteoWeatherDataAccessObject;
 import data_access.RemoteGeocodingSuggestionHandler;
 import data_access.SuggestionHandler;
+import interface_adapter.UnitViewModel;
 import interface_adapter.current_weather.CurrentWeatherController;
 import interface_adapter.current_weather.CurrentWeatherPresenter;
 import interface_adapter.current_weather.CurrentWeatherViewModel;
@@ -54,6 +55,7 @@ import view.MainView;
 import view.SearchPanel;
 import view.ThemeTogglePanel;
 import view.TomorrowPanel;
+import view.UnitTogglePanel;
 
 /**
  * The composition root of the application.
@@ -68,6 +70,8 @@ public class AppBuilder {
     private static final String DEFAULT_CITY_FILE = "data/default-city.json";
 
     private final HttpClient httpClient = new CachingJsonClient(new HttpJsonClient());
+
+    private final UnitViewModel unitViewModel = new UnitViewModel();
 
     private MainView mainView;
     private SearchCityViewModel searchCityViewModel;
@@ -95,6 +99,15 @@ public class AppBuilder {
      */
     public AppBuilder addThemeToggleView() {
         this.mainView.setThemeToggle(new ThemeTogglePanel());
+        return this;
+    }
+
+    /**
+     * Adds the unit switch to the title bar of the window.
+     * @return this builder
+     */
+    public AppBuilder addUnitToggleView() {
+        this.mainView.setUnitToggle(new UnitTogglePanel(this.unitViewModel));
         return this;
     }
 
@@ -175,7 +188,7 @@ public class AppBuilder {
                 new OpenMeteoWeatherDataAccessObject(this.httpClient);
 
         final CurrentWeatherOutputBoundary presenter =
-                new CurrentWeatherPresenter(this.currentWeatherViewModel);
+                new CurrentWeatherPresenter(this.currentWeatherViewModel, this.unitViewModel);
         final CurrentWeatherInputBoundary interactor =
                 new CurrentWeatherInteractor(dataAccess, presenter);
 
@@ -192,7 +205,7 @@ public class AppBuilder {
                 new OpenMeteoWeatherDataAccessObject(this.httpClient);
 
         final TomorrowForecastOutputBoundary presenter =
-                new TomorrowForecastPresenter(this.tomorrowForecastViewModel);
+                new TomorrowForecastPresenter(this.tomorrowForecastViewModel, this.unitViewModel);
         final TomorrowForecastInputBoundary interactor =
                 new TomorrowForecastInteractor(dataAccess, presenter);
 
