@@ -64,7 +64,8 @@ public class CurrentWeatherPresenter implements CurrentWeatherOutputBoundary {
         state.setCity(outputData.getCity());
         state.setCityText(outputData.getCity().displayName());
         state.setTemperatureText(Math.round(units.getTemperature().convert(outputData.getTemperature())) + degrees);
-        state.setFeelsLikeText("Feels like " + Math.round(units.getTemperature().convert(outputData.getFeelsLike())) + degrees);
+        state.setFeelsLikeText("Feels like "
+                + Math.round(units.getTemperature().convert(outputData.getFeelsLike())) + degrees);
         state.setConditionText(outputData.getCondition());
         state.setHumidityText("Humidity " + outputData.getHumidity() + "%");
         state.setWindText("Wind " + Math.round(units.getSpeed().convert(outputData.getWindSpeed()))
