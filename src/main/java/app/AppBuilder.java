@@ -52,6 +52,7 @@ import view.CurrentWeatherPanel;
 import view.DefaultCityPanel;
 import view.MainView;
 import view.SearchPanel;
+import view.ThemeTogglePanel;
 import view.TomorrowPanel;
 
 /**
@@ -84,6 +85,16 @@ public class AppBuilder {
      */
     public AppBuilder addMainView() {
         this.mainView = new MainView();
+        return this;
+    }
+
+    /**
+     * Adds the theme switch to the title bar of the window. From then on the
+     * window follows the operating system's dark or light mode, or the time of day.
+     * @return this builder
+     */
+    public AppBuilder addThemeToggleView() {
+        this.mainView.setThemeToggle(new ThemeTogglePanel());
         return this;
     }
 

@@ -19,6 +19,7 @@ class AppBuilderTest {
     void testTheWholeGraphCanBeBuilt() {
         assertDoesNotThrow(() -> new AppBuilder()
                 .addMainView()
+                .addThemeToggleView()
                 .addSearchCityView()
                 .addCurrentWeatherView()
                 .addTomorrowForecastView()

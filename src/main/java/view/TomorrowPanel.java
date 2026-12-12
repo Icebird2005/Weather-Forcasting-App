@@ -48,6 +48,7 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
     private final JLabel adviceIconLabel = new JLabel();
     private final JLabel adviceLabel = new JLabel(" ");
     private final JLabel errorLabel = new JLabel(" ");
+    private String advice;
 
     /**
      * Creates the panel.
@@ -57,7 +58,7 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         viewModel.addPropertyChangeListener(this);
 
         this.setLayout(new BorderLayout());
-        this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+        this.setSolidFill(WeatherTheme::cardBg, WeatherTheme::cardBorder);
 
         this.container.setOpaque(false);
         this.container.add(createEmptyCard(), CARD_EMPTY);
@@ -66,6 +67,12 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         this.add(this.container, BorderLayout.CENTER);
 
         this.cards.show(this.container, CARD_EMPTY);
+
+        WeatherTheme.bind(() -> {
+            if (this.advice != null) {
+                styleAdviceBanner(this.advice);
+            }
+        });
     }
 
     @Override
@@ -80,12 +87,12 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(CARD_PADDING, CARD_PADDING, CARD_PADDING, CARD_PADDING));
 
-        final JLabel icon = new JLabel(WeatherIcon.of(WeatherIcon.Kind.PARTLY_CLOUDY, 64, WeatherTheme.ACCENT));
+        final JLabel icon = new JLabel(WeatherIcon.themed(WeatherIcon.Kind.PARTLY_CLOUDY, 64, WeatherTheme::accent));
         icon.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         final JLabel title = new JLabel("Tomorrow's forecast");
         title.setFont(WeatherTheme.font(Font.BOLD, 17));
-        title.setForeground(WeatherTheme.TEXT_PRIMARY);
+        WeatherTheme.bindForeground(title, WeatherTheme::textPrimary);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         final JLabel subtitle = new JLabel(
@@ -93,7 +100,7 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
                         + "and daily outlook will appear here.</div></html>",
                 SwingConstants.CENTER);
         subtitle.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        subtitle.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(subtitle, WeatherTheme::textMuted);
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         panel.add(Box.createVerticalGlue());
@@ -112,16 +119,16 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(CARD_PADDING, CARD_PADDING, CARD_PADDING, CARD_PADDING));
 
-        final JLabel icon = new JLabel(WeatherIcon.of(WeatherIcon.Kind.ALERT, 44, WeatherTheme.ERROR_TEXT));
+        final JLabel icon = new JLabel(WeatherIcon.themed(WeatherIcon.Kind.ALERT, 44, WeatherTheme::errorText));
         icon.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         final JLabel title = new JLabel("Unable to load forecast");
         title.setFont(WeatherTheme.font(Font.BOLD, 16));
-        title.setForeground(WeatherTheme.ERROR_TEXT);
+        WeatherTheme.bindForeground(title, WeatherTheme::errorText);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         this.errorLabel.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        this.errorLabel.setForeground(WeatherTheme.TEXT_SECONDARY);
+        WeatherTheme.bindForeground(this.errorLabel, WeatherTheme::textSecondary);
         this.errorLabel.setHorizontalAlignment(SwingConstants.CENTER);
         this.errorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -157,12 +164,12 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         badgeRow.add(createAccentBadge("TOMORROW'S OUTLOOK"));
 
         this.dayLabel.setFont(WeatherTheme.font(Font.BOLD, 20));
-        this.dayLabel.setForeground(WeatherTheme.TEXT_PRIMARY);
+        WeatherTheme.bindForeground(this.dayLabel, WeatherTheme::textPrimary);
         this.dayLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         final JLabel hintLabel = new JLabel("High / low range & travel advice");
         hintLabel.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        hintLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(hintLabel, WeatherTheme::textMuted);
         hintLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         header.add(badgeRow);
@@ -184,11 +191,11 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         tempStack.setLayout(new BoxLayout(tempStack, BoxLayout.Y_AXIS));
 
         this.temperatureLabel.setFont(WeatherTheme.font(Font.BOLD, 38));
-        this.temperatureLabel.setForeground(WeatherTheme.TEXT_PRIMARY);
+        WeatherTheme.bindForeground(this.temperatureLabel, WeatherTheme::textPrimary);
         this.temperatureLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         this.conditionLabel.setFont(WeatherTheme.font(Font.PLAIN, 16));
-        this.conditionLabel.setForeground(WeatherTheme.TEXT_SECONDARY);
+        WeatherTheme.bindForeground(this.conditionLabel, WeatherTheme::textSecondary);
         this.conditionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         tempStack.add(Box.createVerticalGlue());
@@ -231,20 +238,20 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         final RoundedCardPanel tile = new RoundedCardPanel();
         tile.setShowShadow(false);
         tile.setArc(WeatherTheme.TILE_ARC);
-        tile.setSolidFill(WeatherTheme.TILE_BG, WeatherTheme.TILE_BORDER);
+        tile.setSolidFill(WeatherTheme::tileBg, WeatherTheme::tileBorder);
         tile.setLayout(new BoxLayout(tile, BoxLayout.Y_AXIS));
         tile.setBorder(new EmptyBorder(10, 12, 10, 12));
 
         final JLabel titleLabel = new JLabel(title,
-                WeatherIcon.of(iconKind, 14, WeatherTheme.TEXT_MUTED),
+                WeatherIcon.themed(iconKind, 14, WeatherTheme::textMuted),
                 SwingConstants.LEFT);
         titleLabel.setIconTextGap(6);
         titleLabel.setFont(WeatherTheme.font(Font.BOLD, 10));
-        titleLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(titleLabel, WeatherTheme::textMuted);
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         valueLabel.setFont(WeatherTheme.font(Font.BOLD, 15));
-        valueLabel.setForeground(WeatherTheme.TEXT_PRIMARY);
+        WeatherTheme.bindForeground(valueLabel, WeatherTheme::textPrimary);
         valueLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         tile.add(titleLabel);
@@ -260,7 +267,7 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
                 final Graphics2D g2 = (Graphics2D) graphics.create();
                 try {
                     WeatherTheme.applyQualityHints(g2);
-                    g2.setColor(WeatherTheme.ACCENT_SOFT);
+                    g2.setColor(WeatherTheme.accentSoft());
                     g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
                 }
                 finally {
@@ -270,7 +277,7 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
             }
         };
         badge.setFont(WeatherTheme.font(Font.BOLD, 10));
-        badge.setForeground(WeatherTheme.ACCENT);
+        WeatherTheme.bindForeground(badge, WeatherTheme::accent);
         badge.setBorder(new EmptyBorder(4, 10, 4, 10));
         badge.setOpaque(false);
         return badge;
@@ -278,7 +285,7 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
 
     private void showState(TomorrowForecastState state) {
         if (!state.getErrorMessage().isEmpty()) {
-            this.setSolidFill(WeatherTheme.ERROR_BG, WeatherTheme.ERROR_BORDER);
+            this.setSolidFill(WeatherTheme::errorBg, WeatherTheme::errorBorder);
             this.errorLabel.setText("<html><div style='text-align:center;'>"
                     + escapeHtml(state.getErrorMessage()) + "</div></html>");
             this.cards.show(this.container, CARD_ERROR);
@@ -286,12 +293,12 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
         }
 
         if (state.getDayText().isEmpty()) {
-            this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+            this.setSolidFill(WeatherTheme::cardBg, WeatherTheme::cardBorder);
             this.cards.show(this.container, CARD_EMPTY);
             return;
         }
 
-        this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+        this.setSolidFill(WeatherTheme::cardBg, WeatherTheme::cardBorder);
         this.dayLabel.setText(stripPrefix(state.getDayText(), "Tomorrow - "));
         this.weatherIconLabel.setIcon(WeatherIcon.forCondition(state.getConditionText(), 68, false));
         this.temperatureLabel.setText(state.getTemperatureText());
@@ -306,21 +313,22 @@ public class TomorrowPanel extends RoundedCardPanel implements PropertyChangeLis
     }
 
     private void styleAdviceBanner(String advice) {
+        this.advice = advice;
         final String lower = advice == null ? "" : advice.toLowerCase(Locale.ENGLISH);
         if (lower.contains("umbrella") || lower.contains("freezing") || lower.contains("ice")) {
-            this.adviceBanner.setSolidFill(WeatherTheme.ACCENT_SOFT, WeatherTheme.ACCENT_SOFT_BORDER);
-            this.adviceIconLabel.setIcon(WeatherIcon.of(WeatherIcon.Kind.UMBRELLA, 18, WeatherTheme.ACCENT));
-            this.adviceLabel.setForeground(WeatherTheme.ACCENT_HOVER);
+            this.adviceBanner.setSolidFill(WeatherTheme::accentSoft, WeatherTheme::accentSoftBorder);
+            this.adviceIconLabel.setIcon(WeatherIcon.themed(WeatherIcon.Kind.UMBRELLA, 18, WeatherTheme::accent));
+            this.adviceLabel.setForeground(WeatherTheme.accentHover());
         }
         else if (lower.contains("hot") || lower.contains("windy")) {
-            this.adviceBanner.setSolidFill(WeatherTheme.WARNING_BG, WeatherTheme.WARNING_BORDER);
-            this.adviceIconLabel.setIcon(WeatherIcon.of(WeatherIcon.Kind.ALERT, 18, WeatherTheme.WARNING_TEXT));
-            this.adviceLabel.setForeground(WeatherTheme.WARNING_TEXT);
+            this.adviceBanner.setSolidFill(WeatherTheme::warningBg, WeatherTheme::warningBorder);
+            this.adviceIconLabel.setIcon(WeatherIcon.themed(WeatherIcon.Kind.ALERT, 18, WeatherTheme::warningText));
+            this.adviceLabel.setForeground(WeatherTheme.warningText());
         }
         else {
-            this.adviceBanner.setSolidFill(WeatherTheme.GOOD_BG, WeatherTheme.GOOD_BORDER);
-            this.adviceIconLabel.setIcon(WeatherIcon.of(WeatherIcon.Kind.SPARKLE, 18, WeatherTheme.GOOD_TEXT));
-            this.adviceLabel.setForeground(WeatherTheme.GOOD_TEXT);
+            this.adviceBanner.setSolidFill(WeatherTheme::goodBg, WeatherTheme::goodBorder);
+            this.adviceIconLabel.setIcon(WeatherIcon.themed(WeatherIcon.Kind.SPARKLE, 18, WeatherTheme::goodText));
+            this.adviceLabel.setForeground(WeatherTheme.goodText());
         }
         this.adviceLabel.setText("<html>" + escapeHtml(advice == null ? "" : advice) + "</html>");
     }

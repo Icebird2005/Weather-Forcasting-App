@@ -1,0 +1,55 @@
+package view;
+
+import java.awt.Color;
+
+/**
+ * Every themed color in the window, with its light (day) and dark (night) value.
+ */
+enum ThemeColor {
+
+    WINDOW_BG_TOP(0xEEF4FC, 0x0B1220),
+    WINDOW_BG_BOTTOM(0xDFEAFA, 0x111A2E),
+    CARD_BG(0xFFFFFF, 0x1B2538),
+    CARD_BORDER(0xDCE5F2, 0x2C3850),
+    TILE_BG(0xF6F9FD, 0x222D44),
+    TILE_BORDER(0xE2EAF5, 0x2E3B55),
+    TEXT_PRIMARY(0x0F172A, 0xF1F5F9),
+    TEXT_SECONDARY(0x475569, 0xCBD5E1),
+    TEXT_MUTED(0x64748B, 0x94A3B8),
+    TEXT_HINT(0x94A3B8, 0x64748B),
+    ACCENT(0x2563EB, 0x3B82F6),
+    ACCENT_HOVER(0x1D4ED8, 0x60A5FA),
+    ACCENT_PRESSED(0x1E40AF, 0x2563EB),
+    ACCENT_SOFT(0xEFF6FF, 0x1E3A5F),
+    ACCENT_SOFT_BORDER(0xBFDBFE, 0x2F5B93),
+    BUTTON_SECONDARY_BG(0xFFFFFF, 0x243049),
+    BUTTON_SECONDARY_HOVER(0xF8FAFC, 0x2D3B58),
+    BUTTON_SECONDARY_PRESSED(0xEEF2F7, 0x1F2A40),
+    BUTTON_SECONDARY_BORDER(0xCBD5E1, 0x3B4A66),
+    BUTTON_DISABLED_BG(0xE2E8F0, 0x2A3550),
+    BUTTON_DISABLED_TEXT(0x94A3B8, 0x64748B),
+    ERROR_TEXT(0xB91C1C, 0xFCA5A5),
+    ERROR_BG(0xFEF2F2, 0x3B1D24),
+    ERROR_BORDER(0xFECACA, 0x7F2D35),
+    SUCCESS_TEXT(0x15803D, 0x86EFAC),
+    SUCCESS_BG(0xF0FDF4, 0x14301F),
+    WARNING_TEXT(0x92400E, 0xFCD34D),
+    WARNING_BG(0xFFFBEB, 0x3A2F14),
+    WARNING_BORDER(0xFDE68A, 0x7A5A1A),
+    GOOD_TEXT(0x065F46, 0x6EE7B7),
+    GOOD_BG(0xECFDF5, 0x12332B),
+    GOOD_BORDER(0xA7F3D0, 0x1F5C4B),
+    SHADOW(0x0F172A, 0x000000);
+
+    private final Color light;
+    private final Color dark;
+
+    ThemeColor(int light, int dark) {
+        this.light = new Color(light);
+        this.dark = new Color(dark);
+    }
+
+    Color get(boolean night) {
+        return night ? this.dark : this.light;
+    }
+}

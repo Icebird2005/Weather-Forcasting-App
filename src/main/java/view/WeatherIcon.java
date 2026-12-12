@@ -13,6 +13,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 import javax.swing.Icon;
 
@@ -46,10 +47,10 @@ final class WeatherIcon implements Icon {
 
     private final Kind kind;
     private final int size;
-    private final Color tint;
+    private final Supplier<Color> tint;
     private final boolean onDark;
 
-    private WeatherIcon(Kind kind, int size, Color tint, boolean onDark) {
+    private WeatherIcon(Kind kind, int size, Supplier<Color> tint, boolean onDark) {
         this.kind = kind;
         this.size = size;
         this.tint = tint;
@@ -88,10 +89,17 @@ final class WeatherIcon implements Icon {
                 kind = Kind.EMPTY_WEATHER;
                 break;
         }
-        return new WeatherIcon(kind, size, Color.WHITE, onDark);
+        return new WeatherIcon(kind, size, () -> Color.WHITE, onDark);
     }
 
     static WeatherIcon of(Kind kind, int size, Color tint) {
+        return new WeatherIcon(kind, size, () -> tint, false);
+    }
+
+    /**
+     * An icon whose color is asked for every time it is painted, so it follows the theme.
+     */
+    static WeatherIcon themed(Kind kind, int size, Supplier<Color> tint) {
         return new WeatherIcon(kind, size, tint, false);
     }
 
@@ -284,7 +292,7 @@ final class WeatherIcon implements Icon {
     }
 
     private void drawSearch(Graphics2D g2) {
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(new Ellipse2D.Double(4.0, 4.0, 12.0, 12.0));
         g2.draw(new Line2D.Double(14.6, 14.6, 19.8, 19.8));
@@ -299,14 +307,14 @@ final class WeatherIcon implements Icon {
         pin.curveTo(18.5, 14.5, 12.0, 21.0, 12.0, 21.0);
         pin.closePath();
 
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(pin);
         g2.fill(new Ellipse2D.Double(9.9, 7.6, 4.2, 4.2));
     }
 
     private void drawThermometer(Graphics2D g2) {
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(new RoundRectangle2D.Double(9.5, 3.0, 5.0, 12.5, 5.0, 5.0));
         g2.draw(new Arc2D.Double(7.5, 13.0, 9.0, 8.0, 145, 250, Arc2D.OPEN));
@@ -323,13 +331,13 @@ final class WeatherIcon implements Icon {
         drop.curveTo(18.0, 10.6, 12.0, 3.4, 12.0, 3.4);
         drop.closePath();
 
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(drop);
     }
 
     private void drawWind(Graphics2D g2) {
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(new Line2D.Double(3.5, 9.0, 15.5, 9.0));
         g2.draw(new Arc2D.Double(13.0, 5.0, 4.5, 4.0, 270, 210, Arc2D.OPEN));
@@ -339,7 +347,7 @@ final class WeatherIcon implements Icon {
     }
 
     private void drawUmbrella(Graphics2D g2) {
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(new Arc2D.Double(4.0, 4.2, 16.0, 13.0, 0, 180, Arc2D.CHORD));
         g2.draw(new Line2D.Double(12.0, 3.2, 12.0, 18.2));
@@ -347,7 +355,7 @@ final class WeatherIcon implements Icon {
     }
 
     private void drawAlert(Graphics2D g2) {
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(new Ellipse2D.Double(3.5, 3.5, 17.0, 17.0));
         g2.draw(new Line2D.Double(12.0, 8.0, 12.0, 13.0));
@@ -363,7 +371,7 @@ final class WeatherIcon implements Icon {
         star.quadTo(11.2, 11.2, 12.0, 3.2);
         star.closePath();
 
-        g2.setColor(this.tint);
+        g2.setColor(this.tint.get());
         g2.fill(star);
     }
 }

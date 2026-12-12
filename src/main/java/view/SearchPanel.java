@@ -13,6 +13,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.function.Supplier;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -57,6 +58,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
 
     private SearchCityController controller;
     private CityChosenListener cityChosen;
+    private Supplier<Color> statusColor = WeatherTheme::textMuted;
     private boolean choosing;
 
     /**
@@ -73,7 +75,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
         configureInputListeners();
 
         this.statusLabel.setFont(WeatherTheme.font(Font.PLAIN, 12));
-        this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bind(() -> this.statusLabel.setForeground(this.statusColor.get()));
         this.statusLabel.setBorder(new EmptyBorder(4, 10, 0, 10));
 
         this.setLayout(new BorderLayout(0, 2));
@@ -86,16 +88,18 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
         this.suggestionList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         this.suggestionList.setFocusable(false);
         this.suggestionList.setFixedCellHeight(ROW_HEIGHT);
-        this.suggestionList.setBackground(Color.WHITE);
+        WeatherTheme.bindBackground(this.suggestionList, WeatherTheme::cardBg);
         this.suggestionList.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         this.suggestionList.setCellRenderer(new CityNameRenderer());
 
         this.popup.setFocusable(false);
         this.popup.setLayout(new BorderLayout());
-        this.popup.setBackground(Color.WHITE);
-        this.popup.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(WeatherTheme.CARD_BORDER, 1),
-                new EmptyBorder(4, 4, 4, 4)));
+        WeatherTheme.bind(() -> {
+            this.popup.setBackground(WeatherTheme.cardBg());
+            this.popup.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(WeatherTheme.cardBorder(), 1),
+                    new EmptyBorder(4, 4, 4, 4)));
+        });
         this.popup.add(this.suggestionList, BorderLayout.CENTER);
     }
 
@@ -164,6 +168,11 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
         SwingUtilities.invokeLater(() -> showState(state));
     }
 
+    private void showStatusColor(Supplier<Color> color) {
+        this.statusColor = color;
+        this.statusLabel.setForeground(color.get());
+    }
+
     private void restartTimer() {
         if (!this.choosing) {
             this.typingTimer.restart();
@@ -198,12 +207,12 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
 
         if (!state.getErrorMessage().isEmpty()) {
             this.popup.setVisible(false);
-            this.statusLabel.setForeground(WeatherTheme.ERROR_TEXT);
+            this.showStatusColor(WeatherTheme::errorText);
             this.statusLabel.setText(state.getErrorMessage());
         }
         else if (state.getSuggestions().isEmpty()) {
             this.popup.setVisible(false);
-            this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+            this.showStatusColor(WeatherTheme::textMuted);
             if (state.getQuery().length() >= MIN_LENGTH) {
                 this.statusLabel.setText("No city matches \"" + state.getQuery() + "\"");
             }
@@ -212,7 +221,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
             }
         }
         else {
-            this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+            this.showStatusColor(WeatherTheme::textMuted);
             this.statusLabel.setText(" ");
             showPopup();
         }
@@ -262,7 +271,7 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
             this.cityInputField.setText(chosen.displayName());
             this.choosing = false;
             this.popup.setVisible(false);
-            this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+            this.showStatusColor(WeatherTheme::textMuted);
             this.statusLabel.setText("Showing weather for " + chosen.displayName());
             if (this.cityChosen != null) {
                 this.cityChosen.cityChosen(chosen);
@@ -308,16 +317,16 @@ public class SearchPanel extends JPanel implements PropertyChangeListener {
             }
 
             if (selected) {
-                this.setBackground(WeatherTheme.ACCENT_SOFT);
-                this.primaryLabel.setForeground(WeatherTheme.ACCENT_HOVER);
-                this.secondaryLabel.setForeground(WeatherTheme.ACCENT);
-                this.iconLabel.setIcon(WeatherIcon.of(WeatherIcon.Kind.PIN, 16, WeatherTheme.ACCENT));
+                this.setBackground(WeatherTheme.accentSoft());
+                this.primaryLabel.setForeground(WeatherTheme.accentHover());
+                this.secondaryLabel.setForeground(WeatherTheme.accent());
+                this.iconLabel.setIcon(WeatherIcon.themed(WeatherIcon.Kind.PIN, 16, WeatherTheme::accent));
             }
             else {
-                this.setBackground(Color.WHITE);
-                this.primaryLabel.setForeground(WeatherTheme.TEXT_PRIMARY);
-                this.secondaryLabel.setForeground(WeatherTheme.TEXT_MUTED);
-                this.iconLabel.setIcon(WeatherIcon.of(WeatherIcon.Kind.PIN, 16, WeatherTheme.TEXT_HINT));
+                this.setBackground(WeatherTheme.cardBg());
+                this.primaryLabel.setForeground(WeatherTheme.textPrimary());
+                this.secondaryLabel.setForeground(WeatherTheme.textMuted());
+                this.iconLabel.setIcon(WeatherIcon.themed(WeatherIcon.Kind.PIN, 16, WeatherTheme::textHint));
             }
             this.setOpaque(true);
             return this;

@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
@@ -45,6 +46,8 @@ public class MainView extends JPanel {
     private final JPanel currentArea = createArea("Current weather");
     private final JPanel tomorrowArea = createArea("Tomorrow");
     private final JPanel defaultCityArea = createArea("Default city");
+    private final JPanel actions = createActions();
+    private final JPanel header = createHeader();
 
     /**
      * Creates the main window with four empty areas.
@@ -56,7 +59,10 @@ public class MainView extends JPanel {
         this.setPreferredSize(new Dimension(WINDOW_WIDTH, WINDOW_HEIGHT));
         this.setMinimumSize(new Dimension(MIN_WIDTH, MIN_HEIGHT));
 
-        this.add(createHeader(), BorderLayout.NORTH);
+        WeatherTheme.bind(this::repaint);
+
+        this.header.add(this.actions, BorderLayout.EAST);
+        this.add(this.header, BorderLayout.NORTH);
         this.add(createBody(), BorderLayout.CENTER);
         this.add(this.defaultCityArea, BorderLayout.SOUTH);
     }
@@ -74,6 +80,16 @@ public class MainView extends JPanel {
         target.repaint();
     }
 
+    /**
+     * Puts the theme switch at the right end of the title bar.
+     * @param toggle the switch to show
+     */
+    public void setThemeToggle(JComponent toggle) {
+        this.actions.add(toggle);
+        this.actions.revalidate();
+        this.actions.repaint();
+    }
+
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
@@ -81,8 +97,8 @@ public class MainView extends JPanel {
         try {
             WeatherTheme.applyQualityHints(g2);
             g2.setPaint(new GradientPaint(
-                    0f, 0f, WeatherTheme.WINDOW_BG_TOP,
-                    0f, this.getHeight(), WeatherTheme.WINDOW_BG_BOTTOM));
+                    0f, 0f, WeatherTheme.windowBgTop(),
+                    0f, this.getHeight(), WeatherTheme.windowBgBottom()));
             g2.fillRect(0, 0, this.getWidth(), this.getHeight());
         }
         finally {
@@ -107,6 +123,13 @@ public class MainView extends JPanel {
         return target;
     }
 
+    private static JPanel createActions() {
+        final JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        panel.setOpaque(false);
+        panel.setBorder(new EmptyBorder(6, 0, 6, 0));
+        return panel;
+    }
+
     private static JPanel createHeader() {
         final RoundedCardPanel iconBadge = new RoundedCardPanel();
         iconBadge.setShowShadow(false);
@@ -120,12 +143,12 @@ public class MainView extends JPanel {
 
         final JLabel title = new JLabel("Weather");
         title.setFont(WeatherTheme.font(Font.BOLD, 24));
-        title.setForeground(WeatherTheme.TEXT_PRIMARY);
+        WeatherTheme.bindForeground(title, WeatherTheme::textPrimary);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         final JLabel subtitle = new JLabel("Live conditions and tomorrow's forecast at a glance");
         subtitle.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        subtitle.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(subtitle, WeatherTheme::textMuted);
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         final JPanel titleStack = new JPanel();
@@ -161,7 +184,7 @@ public class MainView extends JPanel {
 
         final JLabel placeholder = new JLabel(hint, SwingConstants.CENTER);
         placeholder.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        placeholder.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(placeholder, WeatherTheme::textMuted);
         placeholder.setBorder(new EmptyBorder(24, 24, 24, 24));
         placeholderCard.add(placeholder, BorderLayout.CENTER);
 

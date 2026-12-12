@@ -1,7 +1,6 @@
 package view;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -30,13 +29,14 @@ class LabelTextPanel extends RoundedCardPanel {
 
     private final JTextField textField;
     private final JButton clearButton = new JButton("\u00D7");
+    private boolean focused;
 
     LabelTextPanel(JLabel leadingLabel, JTextField textField) {
         this.textField = textField;
         this.setArc(WeatherTheme.PILL_ARC);
         this.setLayout(new BorderLayout(10, 0));
 
-        leadingLabel.setIcon(WeatherIcon.of(WeatherIcon.Kind.SEARCH, 18, WeatherTheme.TEXT_MUTED));
+        leadingLabel.setIcon(WeatherIcon.themed(WeatherIcon.Kind.SEARCH, 18, WeatherTheme::textMuted));
         leadingLabel.setText("");
         leadingLabel.setBorder(new EmptyBorder(0, 6, 0, 0));
 
@@ -58,8 +58,8 @@ class LabelTextPanel extends RoundedCardPanel {
         this.textField.setOpaque(false);
         this.textField.setBorder(new EmptyBorder(4, 0, 4, 0));
         this.textField.setFont(WeatherTheme.font(Font.PLAIN, 15));
-        this.textField.setForeground(WeatherTheme.TEXT_PRIMARY);
-        this.textField.setCaretColor(WeatherTheme.ACCENT);
+        WeatherTheme.bindForeground(this.textField, WeatherTheme::textPrimary);
+        WeatherTheme.bind(() -> this.textField.setCaretColor(WeatherTheme.accent()));
 
         this.textField.addFocusListener(new FocusAdapter() {
             @Override
@@ -93,7 +93,7 @@ class LabelTextPanel extends RoundedCardPanel {
 
     private void configureClearButton() {
         this.clearButton.setFont(WeatherTheme.font(Font.PLAIN, 18));
-        this.clearButton.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(this.clearButton, WeatherTheme::textMuted);
         this.clearButton.setBorder(new EmptyBorder(0, 0, 0, 0));
         this.clearButton.setMargin(new Insets(0, 0, 0, 0));
         this.clearButton.setContentAreaFilled(false);
@@ -116,8 +116,9 @@ class LabelTextPanel extends RoundedCardPanel {
     }
 
     private void updateBorder(boolean focused) {
-        final Color border = focused ? WeatherTheme.ACCENT : WeatherTheme.CARD_BORDER;
-        this.setSolidFill(Color.WHITE, border);
+        this.focused = focused;
+        this.setSolidFill(WeatherTheme::cardBg,
+                () -> this.focused ? WeatherTheme.accent() : WeatherTheme.cardBorder());
     }
 
     @Override
@@ -128,7 +129,7 @@ class LabelTextPanel extends RoundedCardPanel {
             try {
                 WeatherTheme.applyQualityHints(g2);
                 g2.setFont(this.textField.getFont());
-                g2.setColor(WeatherTheme.TEXT_HINT);
+                g2.setColor(WeatherTheme.textHint());
                 final FontMetrics fm = g2.getFontMetrics();
                 final int x = this.textField.getParent().getX() + this.textField.getX();
                 final int y = this.textField.getParent().getY() + this.textField.getY()

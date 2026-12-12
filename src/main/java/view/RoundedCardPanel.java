@@ -6,6 +6,7 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.geom.RoundRectangle2D;
+import java.util.function.Supplier;
 
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
@@ -17,9 +18,9 @@ class RoundedCardPanel extends JPanel {
 
     private static final int SHADOW_OFFSET = 4;
 
-    private Color fillTop = WeatherTheme.CARD_BG;
-    private Color fillBottom = WeatherTheme.CARD_BG;
-    private Color borderColor = WeatherTheme.CARD_BORDER;
+    private Supplier<Color> fillTop = WeatherTheme::cardBg;
+    private Supplier<Color> fillBottom = WeatherTheme::cardBg;
+    private Supplier<Color> borderColor = WeatherTheme::cardBorder;
     private int arc = WeatherTheme.CARD_ARC;
     private boolean showShadow = true;
 
@@ -29,6 +30,14 @@ class RoundedCardPanel extends JPanel {
     }
 
     void setSolidFill(Color color, Color border) {
+        this.setSolidFill(() -> color, () -> border);
+    }
+
+    /**
+     * Fills the card with colors that are asked for every time it is painted,
+     * so the card follows the theme.
+     */
+    void setSolidFill(Supplier<Color> color, Supplier<Color> border) {
         this.fillTop = color;
         this.fillBottom = color;
         this.borderColor = border;
@@ -36,9 +45,9 @@ class RoundedCardPanel extends JPanel {
     }
 
     void setGradientFill(Color top, Color bottom, Color border) {
-        this.fillTop = top;
-        this.fillBottom = bottom;
-        this.borderColor = border;
+        this.fillTop = () -> top;
+        this.fillBottom = () -> bottom;
+        this.borderColor = () -> border;
         this.repaint();
     }
 
@@ -76,18 +85,21 @@ class RoundedCardPanel extends JPanel {
             final RoundRectangle2D shape = new RoundRectangle2D.Double(
                     inset, inset, width, height, this.arc, this.arc);
 
-            if (this.fillTop.equals(this.fillBottom)) {
-                g2.setColor(this.fillTop);
+            final Color top = this.fillTop.get();
+            final Color bottom = this.fillBottom.get();
+            if (top.equals(bottom)) {
+                g2.setColor(top);
             }
             else {
                 g2.setPaint(new GradientPaint(
-                        0f, (float) inset, this.fillTop,
-                        (float) width * 0.4f, (float) (inset + height), this.fillBottom));
+                        0f, (float) inset, top,
+                        (float) width * 0.4f, (float) (inset + height), bottom));
             }
             g2.fill(shape);
 
-            if (this.borderColor != null) {
-                g2.setColor(this.borderColor);
+            final Color border = this.borderColor.get();
+            if (border != null) {
+                g2.setColor(border);
                 g2.setStroke(new BasicStroke(1f));
                 g2.draw(shape);
             }
@@ -100,9 +112,11 @@ class RoundedCardPanel extends JPanel {
 
     private void paintShadow(Graphics2D g2, int inset, double width, double height) {
         final int[] alphas = {7, 11, 16};
+        final Color shade = WeatherTheme.shadow();
         for (int i = 0; i < alphas.length; i++) {
             final int spread = alphas.length - 1 - i;
-            g2.setColor(new Color(15, 23, 42, alphas[i]));
+            g2.setColor(new Color(shade.getRed(), shade.getGreen(), shade.getBlue(),
+                    WeatherTheme.isDark() ? alphas[i] * 3 : alphas[i]));
             g2.fill(new RoundRectangle2D.Double(
                     inset - spread,
                     inset + 2 + spread * 0.5,

@@ -1,14 +1,18 @@
 package view;
 
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 /**
  * Shared visual tokens (colors, fonts, and rendering helpers) for the Swing UI.
@@ -19,46 +23,7 @@ final class WeatherTheme {
     static final int PILL_ARC = 14;
     static final int TILE_ARC = 14;
     static final int SHADOW_SIZE = 6;
-
-    static final Color WINDOW_BG_TOP = new Color(0xEEF4FC);
-    static final Color WINDOW_BG_BOTTOM = new Color(0xDFEAFA);
-
-    static final Color CARD_BG = Color.WHITE;
-    static final Color CARD_BORDER = new Color(0xDCE5F2);
-    static final Color TILE_BG = new Color(0xF6F9FD);
-    static final Color TILE_BORDER = new Color(0xE2EAF5);
-
-    static final Color TEXT_PRIMARY = new Color(0x0F172A);
-    static final Color TEXT_SECONDARY = new Color(0x475569);
-    static final Color TEXT_MUTED = new Color(0x64748B);
-    static final Color TEXT_HINT = new Color(0x94A3B8);
-
-    static final Color ACCENT = new Color(0x2563EB);
-    static final Color ACCENT_HOVER = new Color(0x1D4ED8);
-    static final Color ACCENT_PRESSED = new Color(0x1E40AF);
-    static final Color ACCENT_SOFT = new Color(0xEFF6FF);
-    static final Color ACCENT_SOFT_BORDER = new Color(0xBFDBFE);
-
-    static final Color BUTTON_SECONDARY_BG = Color.WHITE;
-    static final Color BUTTON_SECONDARY_HOVER = new Color(0xF8FAFC);
-    static final Color BUTTON_SECONDARY_BORDER = new Color(0xCBD5E1);
-    static final Color BUTTON_DISABLED_BG = new Color(0xE2E8F0);
-    static final Color BUTTON_DISABLED_TEXT = new Color(0x94A3B8);
-
-    static final Color ERROR_TEXT = new Color(0xB91C1C);
-    static final Color ERROR_BG = new Color(0xFEF2F2);
-    static final Color ERROR_BORDER = new Color(0xFECACA);
-
-    static final Color SUCCESS_TEXT = new Color(0x15803D);
-    static final Color SUCCESS_BG = new Color(0xF0FDF4);
-
-    static final Color WARNING_TEXT = new Color(0x92400E);
-    static final Color WARNING_BG = new Color(0xFFFBEB);
-    static final Color WARNING_BORDER = new Color(0xFDE68A);
-
-    static final Color GOOD_TEXT = new Color(0x065F46);
-    static final Color GOOD_BG = new Color(0xECFDF5);
-    static final Color GOOD_BORDER = new Color(0xA7F3D0);
+    private static final double DARKEN = 0.72;
 
     static final Color WHITE_TRANSLUCENT_STRONG = new Color(255, 255, 255, 235);
     static final Color WHITE_TRANSLUCENT_MED = new Color(255, 255, 255, 200);
@@ -67,8 +32,187 @@ final class WeatherTheme {
 
     private static final String FONT_FAMILY = resolveFontFamily();
 
+    private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
+
+    private static boolean dark;
+
     private WeatherTheme() {
         // Utility class.
+    }
+
+    /**
+     * Tells whether the dark palette is the one in use.
+     * @return true for the dark palette
+     */
+    static boolean isDark() {
+        return dark;
+    }
+
+    /**
+     * Switches between the light and the dark palette and tells every bound
+     * component. Must be called on the Swing event thread.
+     * @param night true for the dark palette
+     * @return true if the palette changed
+     */
+    static boolean applyPalette(boolean night) {
+        if (night == dark) {
+            return false;
+        }
+        dark = night;
+        for (Runnable listener : LISTENERS) {
+            listener.run();
+        }
+        return true;
+    }
+
+    /**
+     * Runs the updater now and again after every palette change. It is meant for
+     * colors that a component only receives once, when it is built.
+     * @param updater what to do to bring a component up to date with the palette
+     */
+    static void bind(Runnable updater) {
+        updater.run();
+        LISTENERS.add(updater);
+    }
+
+    static void bindForeground(Component component, Supplier<Color> color) {
+        bind(() -> component.setForeground(color.get()));
+    }
+
+    static void bindBackground(Component component, Supplier<Color> color) {
+        bind(() -> component.setBackground(color.get()));
+    }
+
+    static Color windowBgTop() {
+        return ThemeColor.WINDOW_BG_TOP.get(dark);
+    }
+
+    static Color windowBgBottom() {
+        return ThemeColor.WINDOW_BG_BOTTOM.get(dark);
+    }
+
+    static Color cardBg() {
+        return ThemeColor.CARD_BG.get(dark);
+    }
+
+    static Color cardBorder() {
+        return ThemeColor.CARD_BORDER.get(dark);
+    }
+
+    static Color tileBg() {
+        return ThemeColor.TILE_BG.get(dark);
+    }
+
+    static Color tileBorder() {
+        return ThemeColor.TILE_BORDER.get(dark);
+    }
+
+    static Color textPrimary() {
+        return ThemeColor.TEXT_PRIMARY.get(dark);
+    }
+
+    static Color textSecondary() {
+        return ThemeColor.TEXT_SECONDARY.get(dark);
+    }
+
+    static Color textMuted() {
+        return ThemeColor.TEXT_MUTED.get(dark);
+    }
+
+    static Color textHint() {
+        return ThemeColor.TEXT_HINT.get(dark);
+    }
+
+    static Color accent() {
+        return ThemeColor.ACCENT.get(dark);
+    }
+
+    static Color accentHover() {
+        return ThemeColor.ACCENT_HOVER.get(dark);
+    }
+
+    static Color accentPressed() {
+        return ThemeColor.ACCENT_PRESSED.get(dark);
+    }
+
+    static Color accentSoft() {
+        return ThemeColor.ACCENT_SOFT.get(dark);
+    }
+
+    static Color accentSoftBorder() {
+        return ThemeColor.ACCENT_SOFT_BORDER.get(dark);
+    }
+
+    static Color buttonSecondaryBg() {
+        return ThemeColor.BUTTON_SECONDARY_BG.get(dark);
+    }
+
+    static Color buttonSecondaryHover() {
+        return ThemeColor.BUTTON_SECONDARY_HOVER.get(dark);
+    }
+
+    static Color buttonSecondaryPressed() {
+        return ThemeColor.BUTTON_SECONDARY_PRESSED.get(dark);
+    }
+
+    static Color buttonSecondaryBorder() {
+        return ThemeColor.BUTTON_SECONDARY_BORDER.get(dark);
+    }
+
+    static Color buttonDisabledBg() {
+        return ThemeColor.BUTTON_DISABLED_BG.get(dark);
+    }
+
+    static Color buttonDisabledText() {
+        return ThemeColor.BUTTON_DISABLED_TEXT.get(dark);
+    }
+
+    static Color errorText() {
+        return ThemeColor.ERROR_TEXT.get(dark);
+    }
+
+    static Color errorBg() {
+        return ThemeColor.ERROR_BG.get(dark);
+    }
+
+    static Color errorBorder() {
+        return ThemeColor.ERROR_BORDER.get(dark);
+    }
+
+    static Color successText() {
+        return ThemeColor.SUCCESS_TEXT.get(dark);
+    }
+
+    static Color successBg() {
+        return ThemeColor.SUCCESS_BG.get(dark);
+    }
+
+    static Color warningText() {
+        return ThemeColor.WARNING_TEXT.get(dark);
+    }
+
+    static Color warningBg() {
+        return ThemeColor.WARNING_BG.get(dark);
+    }
+
+    static Color warningBorder() {
+        return ThemeColor.WARNING_BORDER.get(dark);
+    }
+
+    static Color goodText() {
+        return ThemeColor.GOOD_TEXT.get(dark);
+    }
+
+    static Color goodBg() {
+        return ThemeColor.GOOD_BG.get(dark);
+    }
+
+    static Color goodBorder() {
+        return ThemeColor.GOOD_BORDER.get(dark);
+    }
+
+    static Color shadow() {
+        return ThemeColor.SHADOW.get(dark);
     }
 
     static Font font(int style, int size) {
@@ -114,7 +258,12 @@ final class WeatherTheme {
                 colors = new Color[] {new Color(0x2563EB), new Color(0x4F8EF7)};
                 break;
         }
-        return colors;
+        return dark ? new Color[] {darken(colors[0]), darken(colors[1])} : colors;
+    }
+
+    private static Color darken(Color color) {
+        return new Color((int) (color.getRed() * DARKEN), (int) (color.getGreen() * DARKEN),
+                (int) (color.getBlue() * DARKEN));
     }
 
     private static String resolveFontFamily() {
