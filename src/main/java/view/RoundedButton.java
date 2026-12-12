@@ -108,32 +108,32 @@ class RoundedButton extends JButton {
         final ButtonModel model = this.getModel();
         if (!this.isEnabled()) {
             return this.variant == Variant.PRIMARY
-                    ? WeatherTheme.BUTTON_DISABLED_BG
-                    : WeatherTheme.BUTTON_SECONDARY_BG;
+                    ? WeatherTheme.buttonDisabledBg()
+                    : WeatherTheme.buttonSecondaryBg();
         }
         if (this.variant == Variant.PRIMARY) {
             if (model.isPressed()) {
-                return WeatherTheme.ACCENT_PRESSED;
+                return WeatherTheme.accentPressed();
             }
             if (this.hovered) {
-                return WeatherTheme.ACCENT_HOVER;
+                return WeatherTheme.accentHover();
             }
-            return WeatherTheme.ACCENT;
+            return WeatherTheme.accent();
         }
         if (model.isPressed()) {
-            return new Color(0xEEF2F7);
+            return WeatherTheme.buttonSecondaryPressed();
         }
         if (this.hovered) {
-            return WeatherTheme.BUTTON_SECONDARY_HOVER;
+            return WeatherTheme.buttonSecondaryHover();
         }
-        return WeatherTheme.BUTTON_SECONDARY_BG;
+        return WeatherTheme.buttonSecondaryBg();
     }
 
     private Color resolveForeground() {
         if (!this.isEnabled()) {
-            return WeatherTheme.BUTTON_DISABLED_TEXT;
+            return WeatherTheme.buttonDisabledText();
         }
-        return this.variant == Variant.PRIMARY ? Color.WHITE : WeatherTheme.TEXT_PRIMARY;
+        return this.variant == Variant.PRIMARY ? Color.WHITE : WeatherTheme.textPrimary();
     }
 
     private Color resolveBorder() {
@@ -141,8 +141,8 @@ class RoundedButton extends JButton {
             return null;
         }
         if (!this.isEnabled()) {
-            return WeatherTheme.CARD_BORDER;
+            return WeatherTheme.cardBorder();
         }
-        return this.hovered ? WeatherTheme.TEXT_HINT : WeatherTheme.BUTTON_SECONDARY_BORDER;
+        return this.hovered ? WeatherTheme.textHint() : WeatherTheme.buttonSecondaryBorder();
     }
 }

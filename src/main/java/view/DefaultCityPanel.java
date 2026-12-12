@@ -1,10 +1,12 @@
 package view;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.function.Supplier;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -31,6 +33,7 @@ public class DefaultCityPanel extends RoundedCardPanel implements PropertyChange
 
     private SaveDefaultCityController controller;
     private CityData currentCity;
+    private Supplier<Color> statusColor = WeatherTheme::textMuted;
 
     /**
      * Creates the panel.
@@ -40,7 +43,7 @@ public class DefaultCityPanel extends RoundedCardPanel implements PropertyChange
         viewModel.addPropertyChangeListener(this);
 
         this.setArc(WeatherTheme.PILL_ARC);
-        this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+        this.setSolidFill(WeatherTheme::cardBg, WeatherTheme::cardBorder);
         this.setLayout(new BorderLayout());
 
         this.saveButton.setEnabled(false);
@@ -48,7 +51,7 @@ public class DefaultCityPanel extends RoundedCardPanel implements PropertyChange
         this.clearButton.addActionListener(event -> clear());
 
         this.statusLabel.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bind(() -> this.statusLabel.setForeground(this.statusColor.get()));
         this.statusLabel.setText("Select a city to save it as your default startup location.");
 
         final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
@@ -82,7 +85,7 @@ public class DefaultCityPanel extends RoundedCardPanel implements PropertyChange
     private void showState(CurrentWeatherState state) {
         this.currentCity = state.getCity();
         this.saveButton.setEnabled(this.currentCity != null);
-        this.statusLabel.setForeground(WeatherTheme.TEXT_MUTED);
+        this.showStatusColor(WeatherTheme::textMuted);
         if (this.currentCity != null) {
             this.statusLabel.setText("Ready to save " + this.currentCity.getName() + " as default.");
         }
@@ -91,10 +94,15 @@ public class DefaultCityPanel extends RoundedCardPanel implements PropertyChange
         }
     }
 
+    private void showStatusColor(Supplier<Color> color) {
+        this.statusColor = color;
+        this.statusLabel.setForeground(color.get());
+    }
+
     private void save() {
         if (this.currentCity != null && this.controller != null) {
             this.controller.save(this.currentCity);
-            this.statusLabel.setForeground(WeatherTheme.SUCCESS_TEXT);
+            this.showStatusColor(WeatherTheme::successText);
             this.statusLabel.setText("Saved as default city: " + this.currentCity.displayName());
         }
     }
@@ -102,7 +110,7 @@ public class DefaultCityPanel extends RoundedCardPanel implements PropertyChange
     private void clear() {
         if (this.controller != null) {
             this.controller.clear();
-            this.statusLabel.setForeground(WeatherTheme.TEXT_SECONDARY);
+            this.showStatusColor(WeatherTheme::textSecondary);
             this.statusLabel.setText("Default city cleared.");
         }
     }

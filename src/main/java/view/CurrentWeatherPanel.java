@@ -47,6 +47,7 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
     private final JLabel humidityValueLabel = new JLabel(" ");
     private final JLabel windValueLabel = new JLabel(" ");
     private final JLabel errorLabel = new JLabel(" ");
+    private CurrentWeatherState lastState;
 
     /**
      * Creates the panel.
@@ -56,7 +57,7 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
         viewModel.addPropertyChangeListener(this);
 
         this.setLayout(new BorderLayout());
-        this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+        this.setSolidFill(WeatherTheme::cardBg, WeatherTheme::cardBorder);
 
         this.container.setOpaque(false);
         this.container.add(createEmptyCard(), CARD_EMPTY);
@@ -65,6 +66,12 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
         this.add(this.container, BorderLayout.CENTER);
 
         this.cards.show(this.container, CARD_EMPTY);
+
+        WeatherTheme.bind(() -> {
+            if (this.lastState != null) {
+                showState(this.lastState);
+            }
+        });
     }
 
     @Override
@@ -84,7 +91,7 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
 
         final JLabel title = new JLabel("No city selected");
         title.setFont(WeatherTheme.font(Font.BOLD, 17));
-        title.setForeground(WeatherTheme.TEXT_PRIMARY);
+        WeatherTheme.bindForeground(title, WeatherTheme::textPrimary);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         final JLabel subtitle = new JLabel(
@@ -92,7 +99,7 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
                         + "live temperature and conditions.</div></html>",
                 SwingConstants.CENTER);
         subtitle.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        subtitle.setForeground(WeatherTheme.TEXT_MUTED);
+        WeatherTheme.bindForeground(subtitle, WeatherTheme::textMuted);
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         panel.add(Box.createVerticalGlue());
@@ -111,16 +118,16 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(CARD_PADDING, CARD_PADDING, CARD_PADDING, CARD_PADDING));
 
-        final JLabel icon = new JLabel(WeatherIcon.of(WeatherIcon.Kind.ALERT, 44, WeatherTheme.ERROR_TEXT));
+        final JLabel icon = new JLabel(WeatherIcon.themed(WeatherIcon.Kind.ALERT, 44, WeatherTheme::errorText));
         icon.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         final JLabel title = new JLabel("Unable to load weather");
         title.setFont(WeatherTheme.font(Font.BOLD, 16));
-        title.setForeground(WeatherTheme.ERROR_TEXT);
+        WeatherTheme.bindForeground(title, WeatherTheme::errorText);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         this.errorLabel.setFont(WeatherTheme.font(Font.PLAIN, 13));
-        this.errorLabel.setForeground(WeatherTheme.TEXT_SECONDARY);
+        WeatherTheme.bindForeground(this.errorLabel, WeatherTheme::textSecondary);
         this.errorLabel.setHorizontalAlignment(SwingConstants.CENTER);
         this.errorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -260,8 +267,9 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
     }
 
     private void showState(CurrentWeatherState state) {
+        this.lastState = state;
         if (!state.getErrorMessage().isEmpty()) {
-            this.setSolidFill(WeatherTheme.ERROR_BG, WeatherTheme.ERROR_BORDER);
+            this.setSolidFill(WeatherTheme::errorBg, WeatherTheme::errorBorder);
             this.errorLabel.setText("<html><div style='text-align:center;'>"
                     + escapeHtml(state.getErrorMessage()) + "</div></html>");
             this.cards.show(this.container, CARD_ERROR);
@@ -269,7 +277,7 @@ public class CurrentWeatherPanel extends RoundedCardPanel implements PropertyCha
         }
 
         if (state.getCityText().isEmpty()) {
-            this.setSolidFill(WeatherTheme.CARD_BG, WeatherTheme.CARD_BORDER);
+            this.setSolidFill(WeatherTheme::cardBg, WeatherTheme::cardBorder);
             this.cards.show(this.container, CARD_EMPTY);
             return;
         }

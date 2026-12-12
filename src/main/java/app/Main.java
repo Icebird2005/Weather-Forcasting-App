@@ -19,6 +19,7 @@ public final class Main {
         final AppBuilder appBuilder = new AppBuilder();
         final JFrame application = appBuilder
                 .addMainView()
+                .addThemeToggleView()
                 .addSearchCityView()
                 .addCurrentWeatherView()
                 .addTomorrowForecastView()
